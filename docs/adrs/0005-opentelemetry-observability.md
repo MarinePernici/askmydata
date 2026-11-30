@@ -165,9 +165,23 @@ Telemetry is disabled by default and enabled explicitly through environment conf
 
 Expected behavior by environment is:
 
-- local development: disabled by default, optionally enabled for observability testing;
+- local development: disabled by default, optionally enabled
+  for observability testing;
+- local Public Demo: disabled by default, optionally enabled
+  for operational validation;
 - automated tests and CI: disabled;
-- Public Demo / production: enabled when valid telemetry configuration is provided.
+- production: explicitly enabled when valid telemetry
+  configuration is provided.
+
+Docker Compose assigns environment-specific service names
+to distinguish telemetry from independent application
+environments.
+
+Dedicated operational validation sessions use a separate
+service name.
+
+Telemetry activation remains controlled by environment
+configuration.
 
 Observability credentials and OTLP endpoint configuration are provided exclusively through environment variables and are never stored in source code.
 
@@ -379,8 +393,10 @@ These changes should preserve the separation between application-specific persis
 # Related Documents
 
 - `docs/application-components.md`
+- `docs/deployment.md`
 - `docs/domain-model.md`
 - `docs/requirements.md`
 - `docs/mvp-scope.md`
 - `docs/adrs/0001-modular-monolith-architecture.md`
 - `docs/adrs/0004-sql-query-validation.md`
+- `docs/validation/gunicorn-opentelemetry-validation.md`

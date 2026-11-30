@@ -1242,8 +1242,136 @@ Validation confirmed:
 - Availability of all four application metrics.
 - Correlation between application logs and OpenTelemetry spans.
 
-Production telemetry export with Gunicorn workers remains
-to be validated on the target deployment.
+Telemetry export with multiple Gunicorn workers has also
+been validated in a local production-like environment.
+
+Final validation on the target production deployment
+remains required.
+
+### 9.7. Multi-Worker Gunicorn Validation
+
+When deploying AskMyData with multiple Gunicorn workers,
+validate telemetry initialization and export independently
+from each worker.
+
+The production configuration uses two synchronous Gunicorn
+workers without application preloading.
+
+Each worker initializes its own OpenTelemetry providers
+and exporters.
+
+The OpenTelemetry SDK automatically assigns a distinct
+`service.instance.id` resource attribute to each worker.
+
+#### Validation Procedure
+
+1. Start the application using the production Docker image
+   and Gunicorn configuration.
+2. Enable OpenTelemetry with a dedicated validation service name.
+3. Verify application liveness and readiness.
+4. Execute multiple natural-language questions, including
+   completed QuestionRuns and clarification requests.
+5. Verify that traces are exported from both Gunicorn workers.
+6. Verify that each worker has a distinct service instance identifier.
+7. Verify the expected QuestionRun and Query Engine span hierarchy.
+8. Aggregate operational metrics across both workers.
+9. Compare aggregated QuestionRun counts with the executed workload.
+10. Verify histogram observation counts and duration sums.
+11. Inspect application logs for telemetry export failures.
+12. Stop Gunicorn gracefully and verify normal worker termination.
+
+If only one worker processes the validation workload, execute
+additional requests until telemetry from both workers is observed.
+
+#### Metric Aggregation
+
+Operational metrics must be aggregated across worker instances
+when monitoring application-wide activity.
+
+For example, aggregate QuestionRun counters by status:
+
+```promql
+sum by (status) (
+    askmydata_question_runs_total
+)
+```
+
+Calculate mean QuestionRun duration in seconds by status:
+
+```promql
+sum by (status) (
+    askmydata_question_run_duration_milliseconds_sum
+)
+/
+sum by (status) (
+    askmydata_question_run_duration_milliseconds_count
+)
+/
+1000
+```
+
+Calculate mean pipeline step duration in seconds:
+
+```promql
+sum by (step) (
+    askmydata_pipeline_step_duration_milliseconds_sum
+)
+/
+sum by (step) (
+    askmydata_pipeline_step_duration_milliseconds_count
+)
+/
+1000
+```
+
+Aggregate LLM token usage by token type and model:
+
+```promql
+sum by (type, model) (
+    askmydata_llm_tokens_total
+)
+```
+
+These examples assume that the query is restricted to the
+intended application environment.
+
+Apply appropriate service filters when querying a backend
+containing telemetry from multiple environments.
+
+For time-window-based monitoring, use counter increases or
+rates over the selected interval rather than raw cumulative
+counter values.
+
+Histogram averages must be calculated from aggregated sums
+and counts rather than averaging individual worker means.
+
+#### Validation Results
+
+Local multi-worker validation was completed on 2026-11-27
+using Gunicorn, Caddy and Grafana Cloud.
+
+The validation confirmed:
+
+- Independent telemetry initialization in both workers.
+- Distinct service instance identifiers.
+- Successful trace and metric export from both workers.
+- Correct aggregation of QuestionRun counters.
+- Consistent histogram counts and duration sums.
+- Successful application access through a local HTTPS reverse proxy.
+- Graceful Gunicorn shutdown.
+
+No instrumentation changes were required for the tested
+multi-process configuration.
+
+Transient HTTP 429 responses were observed during metric
+export, but no sustained ingestion saturation was identified.
+
+Complete delivery of pending telemetry during shutdown
+was not independently verified.
+
+Detailed results, operational findings and validation
+limitations are documented in the
+[Gunicorn and OpenTelemetry Validation Report](validation/gunicorn-opentelemetry-validation.md).
 
 ---
 
