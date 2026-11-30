@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AskMyData\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 10:35+0000\n"
-"PO-Revision-Date: 2026-11-27\n"
+"POT-Creation-Date: 2026-11-30 11:32+0000\n"
+"PO-Revision-Date: 2026-11-30\n"
 "Last-Translator: Marine Pernici\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -145,6 +145,26 @@ msgstr "Génération de la réponse"
 msgid "Project is not ready."
 msgstr "Le projet n’est pas prêt."
 
+#: src/apps/data_sources/error_messages.py:13
+msgid "A demo dataset must be selected."
+msgstr "Un jeu de données de démonstration doit être sélectionné."
+
+#: src/apps/data_sources/error_messages.py:16
+msgid "Invalid demo dataset."
+msgstr "Jeu de données de démonstration invalide."
+
+#: src/apps/data_sources/error_messages.py:19
+msgid "Unable to connect to the data source."
+msgstr "Impossible de se connecter à la source de données."
+
+#: src/apps/data_sources/error_messages.py:22
+msgid "The database user must have read-only permissions."
+msgstr "L’utilisateur de la base de données doit disposer de droits en lecture seule."
+
+#: src/apps/data_sources/error_messages.py:24
+msgid "Unable to configure the data source. Please try again."
+msgstr "Impossible de configurer la source de données. Veuillez réessayer."
+
 #: src/apps/data_sources/models.py:20
 msgid "Not tested"
 msgstr "Non testée"
@@ -152,6 +172,10 @@ msgstr "Non testée"
 #: src/apps/data_sources/models.py:21
 msgid "Connected"
 msgstr "Connectée"
+
+#: src/apps/data_sources/views.py:89
+msgid "The selected demo dataset is temporarily unavailable."
+msgstr "Le jeu de données de démonstration sélectionné est temporairement indisponible."
 
 #: src/apps/runs/error_messages.py:21
 msgid ""

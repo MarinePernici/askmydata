@@ -1,10 +1,13 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.data_sources.exceptions import DataSourceConnectionError
+from apps.data_sources.models import DataSource
 from apps.projects.models import Project
 
 
@@ -121,7 +124,6 @@ class DemoDataSourceConfigurationTests(TestCase):
         data_source_service_class.return_value.test_connection.assert_not_called()
 
     def test_demo_overview_hides_connection_details(self):
-        from apps.data_sources.models import DataSource
 
         DataSource.objects.create(
             project=self.project,
@@ -183,6 +185,86 @@ class DemoDataSourceConfigurationTests(TestCase):
             response,
             "ImproperlyConfigured",
         )
+
+        connection_resolver.assert_called_once_with("pagila")
+        data_source_service_class.return_value.configure_and_test.assert_not_called()
+        logger_mock.exception.assert_called_once()
+
+    @patch("apps.data_sources.views.DataSourceService")
+    @patch("apps.data_sources.views.get_demo_dataset_connection")
+    def test_demo_connection_failure_displays_french_form_error(
+        self,
+        connection_resolver,
+        data_source_service_class,
+    ):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "fr"
+
+        connection_resolver.return_value = {
+            "host": "internal-demo-db",
+            "port": 5432,
+            "database": "pagila",
+            "username": "pagila_readonly",
+            "password": "server-secret",
+        }
+
+        data_source_service_class.return_value.configure_and_test.side_effect = (
+            DataSourceConnectionError("Unable to connect to the data source.")
+        )
+
+        response = self.client.post(
+            self.url,
+            {"dataset": "pagila"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Impossible de se connecter à la source de données.",
+        )
+        self.assertNotContains(
+            response,
+            "Unable to connect to the data source.",
+        )
+        self.assertNotContains(response, "internal-demo-db")
+        self.assertNotContains(response, "server-secret")
+        self.assertFalse(DataSource.objects.filter(project=self.project).exists())
+
+        connection_resolver.assert_called_once_with("pagila")
+        data_source_service_class.return_value.configure_and_test.assert_called_once()
+
+    @patch("apps.data_sources.views.logger")
+    @patch("apps.data_sources.views.DataSourceService")
+    @patch("apps.data_sources.views.get_demo_dataset_connection")
+    def test_unavailable_dataset_displays_french_form_error(
+        self,
+        connection_resolver,
+        data_source_service_class,
+        logger_mock,
+    ):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "fr"
+
+        connection_resolver.side_effect = ImproperlyConfigured(
+            "Missing password configuration for demo dataset: pagila"
+        )
+
+        response = self.client.post(
+            self.url,
+            {"dataset": "pagila"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Le jeu de données de démonstration sélectionné est temporairement indisponible.",
+        )
+        self.assertNotContains(
+            response,
+            "The selected demo dataset is temporarily unavailable.",
+        )
+        self.assertNotContains(response, "Missing password configuration")
+        self.assertNotContains(response, "DEMO_PAGILA_PASSWORD")
+        self.assertNotContains(response, "ImproperlyConfigured")
+        self.assertFalse(DataSource.objects.filter(project=self.project).exists())
 
         connection_resolver.assert_called_once_with("pagila")
         data_source_service_class.return_value.configure_and_test.assert_not_called()

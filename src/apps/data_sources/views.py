@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 
 from apps.catalogs.exceptions import CatalogNotReadyError
 from apps.catalogs.models import CatalogScope
@@ -17,6 +18,7 @@ from apps.projects.models import Project
 from apps.projects.services import ProjectService
 from config.demo_datasets import get_demo_dataset_connection
 
+from .error_messages import get_safe_interface_error_message
 from .exceptions import DataSourceConnectionError
 from .forms import DataSourceForm, DemoDataSourceForm
 from .models import DataSource
@@ -84,11 +86,14 @@ def data_source_configure(request, project_id):
                 )
                 form.add_error(
                     None,
-                    "The selected demo dataset is temporarily unavailable.",
+                    _("The selected demo dataset is temporarily unavailable."),
                 )
 
             except DataSourceConnectionError as exc:
-                form.add_error(None, str(exc))
+                form.add_error(
+                    None,
+                    get_safe_interface_error_message(exc),
+                )
 
             else:
                 return redirect(

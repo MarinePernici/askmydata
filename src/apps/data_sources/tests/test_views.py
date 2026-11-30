@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -276,6 +277,98 @@ class DataSourceConfigurationViewTests(TestCase):
             response,
             "Unable to connect to the data source.",
         )
+        self.assertFalse(DataSource.objects.filter(project=project).exists())
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    @patch("apps.data_sources.views.DataSourceService")
+    def test_connection_failure_displays_french_form_error(
+        self,
+        data_source_service_class,
+    ):
+        user = get_user_model().objects.create_user(
+            username="marine",
+            password="test-password",
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+        )
+        self.client.force_login(user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "fr"
+
+        data_source_service_class.return_value.configure_and_test.side_effect = (
+            DataSourceConnectionError("Unable to connect to the data source.")
+        )
+
+        response = self.client.post(
+            reverse(
+                "data-source-configure",
+                kwargs={"project_id": project.id},
+            ),
+            {
+                "host": "localhost",
+                "port": "5432",
+                "database": "analytics",
+                "username": "readonly",
+                "password": "wrong-password",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Impossible de se connecter à la source de données.",
+        )
+        self.assertNotContains(
+            response,
+            "Unable to connect to the data source.",
+        )
+        self.assertFalse(DataSource.objects.filter(project=project).exists())
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    @patch("apps.data_sources.views.DataSourceService")
+    def test_unknown_connection_error_displays_safe_form_error(
+        self,
+        data_source_service_class,
+    ):
+        user = get_user_model().objects.create_user(
+            username="marine",
+            password="test-password",
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+        )
+        self.client.force_login(user)
+
+        data_source_service_class.return_value.configure_and_test.side_effect = (
+            DataSourceConnectionError(
+                "Connection failed: host=internal-db password=test-secret"
+            )
+        )
+
+        response = self.client.post(
+            reverse(
+                "data-source-configure",
+                kwargs={"project_id": project.id},
+            ),
+            {
+                "host": "localhost",
+                "port": "5432",
+                "database": "analytics",
+                "username": "readonly",
+                "password": "wrong-password",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Unable to configure the data source. Please try again.",
+        )
+        self.assertNotContains(response, "internal-db")
+        self.assertNotContains(response, "test-secret")
+        self.assertNotContains(response, "Connection failed:")
         self.assertFalse(DataSource.objects.filter(project=project).exists())
 
     def test_existing_data_source_prefills_form_without_password(self):
