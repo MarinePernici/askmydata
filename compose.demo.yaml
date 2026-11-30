@@ -32,6 +32,7 @@ services:
       DEMO_PAGILA_PASSWORD: ${DEMO_PAGILA_PASSWORD:?Required}
       DEMO_OLIST_PASSWORD: ${DEMO_OLIST_PASSWORD:?Required}
       DEMO_BADMINTON_PASSWORD: ${DEMO_BADMINTON_PASSWORD:?Required}
+      OTEL_SERVICE_NAME: askmydata-demo-local
     depends_on:
       demo-db:
         condition: service_healthy

@@ -16,6 +16,7 @@ services:
     environment:
       DJANGO_DEBUG: "False"
       APP_ENV: production
+      OTEL_SERVICE_NAME: askmydata
     healthcheck:
       test:
         [

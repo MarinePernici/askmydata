@@ -427,6 +427,23 @@ rules and operational considerations.
 | `OTEL_EXPORTER_OTLP_HEADERS` | Empty |
 | `OTEL_TRACES_SAMPLER_ARG` | `1.0` |
 
+Docker Compose overrides `OTEL_SERVICE_NAME` according to the
+deployment environment:
+
+| Environment | Service name |
+|---|---|
+| Local development | `askmydata-dev` |
+| Local Public Demo | `askmydata-demo-local` |
+| Production | `askmydata` |
+
+OpenTelemetry is disabled by default in local environments.
+
+Telemetry activation remains controlled by `OTEL_ENABLED`
+in the environment configuration.
+
+When running the application outside Docker Compose,
+`OTEL_SERVICE_NAME` is read directly from the environment.
+
 See [Observability](#9-observability) for configuration instructions.
 
 ### 4.8. Integration Test Configuration
@@ -1094,15 +1111,33 @@ The architectural decision is documented in
 
 ### 9.2. Enable OpenTelemetry
 
-Configure the following environment variables:
+OpenTelemetry is disabled by default for local development
+and local Public Demo environments.
+
+For production deployments, explicitly enable OpenTelemetry
+in the production environment configuration:
 
 ```dotenv
 OTEL_ENABLED=True
-OTEL_SERVICE_NAME=askmydata
 OTEL_EXPORTER_OTLP_ENDPOINT=https://your-otlp-endpoint
 OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20your-credentials
 OTEL_TRACES_SAMPLER_ARG=1.0
 ```
+
+The service name is automatically assigned by Docker Compose
+according to the deployment environment, as described in
+[Observability Configuration](#47-observability-configuration).
+
+Local telemetry can be enabled temporarily for debugging
+or operational validation.
+
+Dedicated validation containers can override both
+`OTEL_ENABLED` and `OTEL_SERVICE_NAME` using Docker Compose
+runtime environment overrides.
+
+Local telemetry should remain disabled during routine
+development to avoid mixing telemetry with production data
+and consuming unnecessary observability resources.
 
 Use the OTLP endpoint and authentication credentials supplied
 by the selected observability backend.
@@ -1134,8 +1169,12 @@ An OpenTelemetry Collector is not required.
 Grafana Cloud credentials must be stored exclusively in the
 deployment environment configuration.
 
-The service name can be adjusted to distinguish development
-and production telemetry.
+Environment-specific service names distinguish local
+development, local Public Demo and production telemetry.
+
+Dedicated validation sessions should use a separate service
+name, such as `askmydata-gunicorn-validation`, to isolate
+temporary operational measurements.
 
 ### 9.4. Exported Metrics
 

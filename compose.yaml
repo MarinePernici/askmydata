@@ -26,6 +26,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL_DOCKER:?DATABASE_URL_DOCKER is required}
       TEST_SOURCE_DB_HOST: host.docker.internal
+      OTEL_SERVICE_NAME: askmydata-dev
     depends_on:
       db:
         condition: service_healthy
