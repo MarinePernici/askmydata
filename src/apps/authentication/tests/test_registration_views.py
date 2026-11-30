@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -25,6 +26,14 @@ class InvitationRegistrationViewTests(TestCase):
         self.assertContains(response, 'name="password1"')
         self.assertContains(response, 'name="password2"')
         self.assertNotContains(response, 'name="email"')
+
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
+        )
 
         invitation.refresh_from_db()
         self.assertEqual(invitation.status, invitation.Status.PENDING)

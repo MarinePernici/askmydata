@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 
@@ -103,6 +104,14 @@ class LoginViewTests(TestCase):
         self.assertContains(response, "Password")
         self.assertContains(response, "Log in")
 
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
+        )
+
 
 class LanguageViewTests(TestCase):
     def test_authenticated_user_can_switch_to_french(self):
@@ -181,6 +190,15 @@ class LanguageViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "User preferences")
         self.assertContains(response, "English")
+
+        self.assertTemplateUsed(response, "base.html")
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
+        )
 
     def test_anonymous_user_cannot_access_preferences_page(self):
         response = self.client.get(reverse("user-preferences"))

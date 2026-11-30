@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.templatetags.static import static
 
 from config.health import is_demo_database_available
 
@@ -25,3 +26,8 @@ def health_ready(request):
         return JsonResponse({"status": "unavailable"}, status=503)
 
     return JsonResponse({"status": "ok"})
+
+
+def favicon(request):
+    """Redirect favicon requests to the static icon."""
+    return redirect(static("images/favicon.ico"))

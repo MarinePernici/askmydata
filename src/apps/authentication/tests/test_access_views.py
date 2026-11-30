@@ -1,3 +1,4 @@
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 
@@ -13,6 +14,13 @@ class AccessRequestViewTests(TestCase):
             response,
             "authentication/request_access.html",
         )
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
+        )
 
     def test_access_request_success_page_is_public(self):
         response = self.client.get(reverse("access-request-success"))
@@ -21,6 +29,13 @@ class AccessRequestViewTests(TestCase):
         self.assertTemplateUsed(
             response,
             "authentication/access_request_success.html",
+        )
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
         )
 
     def test_valid_access_request_creates_pending_request(self):

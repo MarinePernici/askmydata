@@ -2,7 +2,9 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import OperationalError
-from django.test import TestCase, override_settings
+from django.template.loader import render_to_string
+from django.templatetags.static import static
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from apps.authentication.models import UserPreferences
@@ -84,6 +86,74 @@ class LandingViewTests(TestCase):
         )
 
         self.assertContains(response, "How it works")
+
+    def test_landing_includes_favicon(self):
+        response = self.client.get(reverse("landing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "components/favicon.html")
+        self.assertContains(
+            response,
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html=True,
+        )
+
+
+class FaviconViewTests(SimpleTestCase):
+    def test_favicon_url(self):
+        self.assertEqual(reverse("favicon"), "/favicon.ico")
+
+    def test_favicon_is_publicly_accessible(self):
+        response = self.client.get(reverse("favicon"))
+
+        self.assertRedirects(
+            response,
+            static("images/favicon.ico"),
+            status_code=302,
+            fetch_redirect_response=False,
+        )
+
+    @patch("config.views.static")
+    def test_favicon_resolves_static_url_dynamically(self, mock_static):
+        mock_static.return_value = "/static/images/favicon.abc123.ico"
+
+        response = self.client.get(reverse("favicon"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"],
+            "/static/images/favicon.abc123.ico",
+        )
+        mock_static.assert_called_once_with("images/favicon.ico")
+
+    def test_favicon_component_renders_static_icon(self):
+        html = render_to_string("components/favicon.html")
+
+        self.assertInHTML(
+            f'<link rel="icon" type="image/x-icon" '
+            f'href="{static("images/favicon.ico")}">',
+            html,
+        )
+
+    @override_settings(
+        ALLOWED_HOSTS=["demo.example.com"],
+        SECURE_SSL_REDIRECT=True,
+        SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+    )
+    def test_favicon_accepts_secure_forwarded_requests(self):
+        response = self.client.get(
+            reverse("favicon"),
+            HTTP_HOST="demo.example.com",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+
+        self.assertRedirects(
+            response,
+            static("images/favicon.ico"),
+            status_code=302,
+            fetch_redirect_response=False,
+        )
 
 
 @override_settings(PUBLIC_DEMO_MODE=False)
