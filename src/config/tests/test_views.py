@@ -86,6 +86,7 @@ class LandingViewTests(TestCase):
         self.assertContains(response, "How it works")
 
 
+@override_settings(PUBLIC_DEMO_MODE=False)
 class HealthCheckViewTests(TestCase):
     def test_liveness_returns_ok(self):
         response = self.client.get(reverse("health-live"))
@@ -142,3 +143,101 @@ class HealthCheckViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+
+    @patch("config.views.is_demo_database_available")
+    def test_readiness_does_not_check_demo_database_in_standard_mode(
+        self,
+        mock_demo_database,
+    ):
+        mock_demo_database.return_value = False
+
+        response = self.client.get(reverse("health-ready"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        mock_demo_database.assert_not_called()
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    @patch("config.views.is_demo_database_available")
+    def test_readiness_returns_ok_when_demo_database_is_available(
+        self,
+        mock_demo_database,
+    ):
+        mock_demo_database.return_value = True
+
+        response = self.client.get(reverse("health-ready"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        mock_demo_database.assert_called_once_with()
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    @patch("config.views.is_demo_database_available")
+    def test_readiness_returns_unavailable_when_demo_database_is_unavailable(
+        self,
+        mock_demo_database,
+    ):
+        mock_demo_database.return_value = False
+
+        response = self.client.get(reverse("health-ready"))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "unavailable"})
+        mock_demo_database.assert_called_once_with()
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    @patch("config.views.is_demo_database_available")
+    @patch("config.views.connection.cursor")
+    def test_readiness_skips_demo_check_when_application_database_is_unavailable(
+        self,
+        mock_cursor,
+        mock_demo_database,
+    ):
+        mock_cursor.side_effect = OperationalError("Application database unavailable.")
+
+        response = self.client.get(reverse("health-ready"))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "unavailable"})
+        mock_demo_database.assert_not_called()
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    @patch("config.views.is_demo_database_available")
+    @patch("config.views.connection.cursor")
+    def test_liveness_does_not_check_database_dependencies(
+        self,
+        mock_cursor,
+        mock_demo_database,
+    ):
+        mock_cursor.side_effect = OperationalError("Application database unavailable.")
+        mock_demo_database.return_value = False
+
+        response = self.client.get(reverse("health-live"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        mock_cursor.assert_not_called()
+        mock_demo_database.assert_not_called()
+
+    @override_settings(
+        PUBLIC_DEMO_MODE=True,
+        ALLOWED_HOSTS=["demo.example.com"],
+        SECURE_SSL_REDIRECT=True,
+        SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+    )
+    @patch("config.views.is_demo_database_available")
+    def test_demo_readiness_accepts_secure_forwarded_requests(
+        self,
+        mock_demo_database,
+    ):
+        mock_demo_database.return_value = True
+
+        response = self.client.get(
+            reverse("health-ready"),
+            HTTP_HOST="demo.example.com",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+        mock_demo_database.assert_called_once_with()

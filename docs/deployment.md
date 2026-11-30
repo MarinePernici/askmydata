@@ -1384,26 +1384,59 @@ AskMyData provides two health endpoints.
 | Endpoint | Purpose |
 |---|---|
 | `/health/live/` | Application process availability |
-| `/health/ready/` | Application database connectivity |
+| `/health/ready/` | Application database connectivity and, in Public Demo mode, demonstration database connectivity |
 
-A successful response is:
+A successful response returns HTTP 200:
 
 ```json
 {"status": "ok"}
 ```
 
+The liveness endpoint does not check database connectivity or
+external service availability.
+
 The readiness endpoint executes a lightweight `SELECT 1` query
 against the application database.
 
-If the database is unavailable, it returns HTTP 503:
+In Public Demo mode, readiness additionally requires successful
+connectivity to the demonstration database server.
+
+This additional check:
+
+- uses Pagila as the reference demonstration dataset;
+- uses the configured read-only dataset credentials;
+- establishes a PostgreSQL connection;
+- executes a lightweight `SELECT 1` query;
+- does not require administrative database credentials.
+
+If a required database is unavailable, the readiness endpoint
+returns HTTP 503:
 
 ```json
 {"status": "unavailable"}
 ```
 
-The readiness endpoint does not verify the availability of
-external data sources, demonstration datasets, the LLM provider
-or the observability backend.
+The response does not expose database credentials, connection
+details or internal exception information.
+
+The readiness coverage depends on the application mode:
+
+| Dependency | Standard mode | Public Demo mode |
+|---|---|---|
+| Application database | Required | Required |
+| Demonstration database server | Not checked | Required |
+| Individual demonstration datasets | Not checked | Not individually checked |
+| User-configured external data sources | Not checked | Not checked |
+| LLM provider | Not checked | Not checked |
+| Observability backend | Not checked | Not checked |
+
+The reference dataset check verifies connectivity to the shared
+demonstration database server. It does not guarantee that every
+demonstration dataset is available, correctly restored or fully
+functional.
+
+Dataset initialization and functional queries must therefore be
+validated separately.
 
 ### 10.2. Docker Health Checks
 
@@ -1411,6 +1444,30 @@ The PostgreSQL services use `pg_isready` to verify database
 server availability.
 
 The web service checks the application readiness endpoint.
+
+#### Web Healthcheck Configuration
+
+| Parameter | Value |
+|---|---|
+| Healthcheck interval | 10 seconds |
+| HTTP request timeout | 5 seconds |
+| Docker healthcheck timeout | 7 seconds |
+| Consecutive failures before unhealthy status | 5 |
+| Startup grace period | 10 seconds |
+
+The additional Public Demo database check uses dedicated
+PostgreSQL timeout settings.
+
+| Parameter | Value |
+|---|---|
+| Connection timeout | 2 seconds |
+| Statement timeout | 1 second |
+
+These settings apply specifically to the demonstration database
+readiness check and do not modify the general data source
+connector configuration.
+
+#### Production Healthcheck
 
 In production, the internal web healthcheck includes:
 
@@ -1421,10 +1478,103 @@ This allows the internal healthcheck to operate without disabling
 Django's HTTPS redirection or adding exceptions to the public
 security configuration.
 
-The production healthcheck has been validated locally with
-Gunicorn and PostgreSQL.
+The production healthcheck mechanism and the updated Public
+Demo readiness implementation have been validated locally
+with Gunicorn and PostgreSQL.
 
-It does not validate Caddy or the public TLS certificate.
+Validation covered normal operation, demonstration database
+unavailability, concurrent health requests and automatic
+recovery after database restart.
+
+The production configuration used two synchronous Gunicorn
+workers and a worker timeout of 120 seconds.
+
+Validation on the target production server remains required.
+
+The internal web healthcheck does not validate Caddy or the
+public TLS certificate.
+
+#### Failure Detection and Recovery
+
+When the demonstration database becomes unavailable in Public
+Demo mode:
+
+- the liveness endpoint remains available;
+- the readiness endpoint reports the dependency failure;
+- repeated healthcheck failures cause Docker to mark the web
+  container as unhealthy;
+- the standard application environment remains unaffected.
+
+When the demonstration database becomes available again,
+successful healthchecks allow the web container to recover its
+healthy status without requiring an application restart.
+
+Docker health status alone does not trigger an automatic
+container restart.
+
+#### Timeout Limitations
+
+The PostgreSQL connection timeout does not guarantee a strict
+upper bound on DNS resolution time.
+
+During local validation, stopping the demonstration database
+container caused DNS resolution failures that delayed readiness
+responses.
+
+The observed readiness response time reached approximately
+8 seconds. Some Docker healthchecks therefore failed because
+the HTTP request timed out before the application returned
+HTTP 503.
+
+Both outcomes correctly indicate that the application is not
+ready to serve Public Demo requests.
+
+Restrictive DNS resolver options were evaluated and reduced
+the observed failure detection time. However, the default DNS
+configuration was retained to avoid affecting unrelated
+application connections, including LLM and telemetry services.
+
+The configured timeouts do not constitute a strict end-to-end
+execution deadline for the readiness endpoint.
+
+#### Gunicorn Worker Availability
+
+Gunicorn uses two synchronous workers in the initial production
+configuration.
+
+Each synchronous worker processes one request at a time.
+Slow dependency checks can therefore temporarily reduce
+application responsiveness.
+
+During local validation, two concurrent readiness requests
+were issued while the demonstration database was unavailable.
+
+Both readiness requests returned HTTP 503 after approximately
+8 seconds. A concurrent liveness request returned HTTP 200
+after approximately 7.5 seconds.
+
+Although the liveness endpoint does not depend on database
+connectivity, its responsiveness depends on worker availability.
+
+No worker timeout or unexpected worker restart was observed.
+
+Normal response times and healthy container status were
+restored after restarting the demonstration database, without
+restarting the web container.
+
+The initial Gunicorn worker configuration and DNS resolver
+settings were retained.
+
+Repeated requests to the public readiness endpoint may
+contribute to worker saturation during dependency failures.
+This risk must be considered when validating the public
+deployment and its traffic protection mechanisms.
+
+The targeted concurrency test does not constitute a load test
+or establish application capacity under sustained traffic.
+
+Detailed results are documented in the
+[Gunicorn and OpenTelemetry Validation Report](validation/gunicorn-opentelemetry-validation.md).
 
 ### 10.3. Service Status
 

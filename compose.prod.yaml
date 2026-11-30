@@ -23,7 +23,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; request = urllib.request.Request('http://localhost:8000/health/ready/', headers={'Host': '${APP_DOMAIN:?APP_DOMAIN must be defined}', 'X-Forwarded-Proto': 'https'}); urllib.request.urlopen(request, timeout=2)",
+          "import urllib.request; request = urllib.request.Request('http://localhost:8000/health/ready/', headers={'Host': '${APP_DOMAIN:?APP_DOMAIN must be defined}', 'X-Forwarded-Proto': 'https'}); urllib.request.urlopen(request, timeout=5)",
         ]
   caddy:
     image: caddy:2

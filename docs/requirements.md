@@ -620,7 +620,8 @@ The application shall produce structured logs and provide traceability across cr
 The application shall expose public health checks for deployment and operational monitoring:
 
 - a liveness check confirming that the application process can respond without depending on external services;
-- a readiness check confirming that the application can access its internal database.
+- a readiness check confirming that the application can access its internal database;
+- an additional readiness check in Public Demo mode confirming that the demonstration database server can be accessed through a configured reference dataset.
 
 Health-check responses shall not expose database credentials, connection information, or internal exception details.
 

@@ -1101,6 +1101,7 @@ Provides logging, metrics and diagnostic capabilities across the application.
 * record LLM usage metrics;
 * expose a liveness endpoint (`/health/live/`) that confirms the application process can respond without checking external dependencies;
 * expose a readiness endpoint (`/health/ready/`) that verifies access to the internal application database;
+* extend readiness verification in Public Demo mode to include connectivity to the demonstration database server through a configured reference dataset;
 * expose health information without leaking connection details or internal exception information;
 * support monitoring integrations.
 

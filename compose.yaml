@@ -36,10 +36,10 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready/', timeout=2)",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready/', timeout=5)",
         ]
       interval: 10s
-      timeout: 5s
+      timeout: 7s
       retries: 5
       start_period: 10s
 

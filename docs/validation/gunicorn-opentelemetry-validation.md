@@ -297,7 +297,266 @@ Public Demo PostgreSQL instance was unavailable.
 This identified a gap in readiness coverage for Public Demo
 dependencies.
 
-A dedicated readiness improvement is required.
+#### Follow-up Improvement — 2026-11-30
+
+A dedicated readiness improvement was subsequently implemented.
+
+In Public Demo mode, the readiness endpoint now verifies
+connectivity to the demonstration database server using Pagila
+as a reference dataset and its configured read-only credentials.
+
+The standard application mode remains independent of the
+demonstration database.
+
+The improvement was validated in the local Docker Compose
+environments by stopping and restarting the demonstration
+database container.
+
+| Validation criterion | Result |
+|---|---|
+| Standard mode liveness during demo database outage | HTTP 200 |
+| Standard mode readiness during demo database outage | HTTP 200 |
+| Public Demo liveness during demo database outage | HTTP 200 |
+| Public Demo readiness during demo database outage | HTTP 503 |
+| Public Demo web container health during outage | Unhealthy |
+| Standard environment health during outage | Healthy |
+| Automatic health recovery after database restart | Passed |
+| Web container restart required for recovery | No |
+
+The readiness response contained only the generic unavailable
+status, without exposing connection details or internal errors.
+
+#### DNS Resolution Findings
+
+The outage test identified additional latency caused by DNS
+resolution failures when the demonstration database container
+was stopped.
+
+The PostgreSQL connection timeout did not bound this latency.
+
+Restrictive resolver options were evaluated experimentally
+using:
+
+```text
+RES_OPTIONS="timeout:1 attempts:1"
+```
+
+| Measurement | Default DNS configuration | Experimental DNS configuration |
+|---|---:|---:|
+| Mean failed DNS resolution duration | 3.949 s | 1.005 s |
+| Mean failed demo database check duration | 5.282 s | 1.005 s |
+| Maximum observed demo database check duration | 8.013 s | 1.010 s |
+| Number of measurements per check | 3 | 5 |
+
+With the experimental configuration:
+
+- OpenAI hostname resolution succeeded in all five attempts;
+- Grafana Cloud hostname resolution succeeded in all five attempts;
+- demonstration database connectivity succeeded in all five
+  attempts after database recovery;
+- successful demonstration database checks took between
+  5 and 14 milliseconds.
+
+The default DNS configuration was retained because restrictive
+resolver options could affect unrelated application connections
+during transient network failures.
+
+These measurements do not establish DNS reliability under
+degraded network conditions.
+
+Some Docker healthchecks failed through HTTP request timeouts
+rather than receiving HTTP 503 responses. The web container
+was nevertheless correctly marked as unhealthy.
+
+#### Regression Validation
+
+| Validation | Result |
+|---|---|
+| Ruff linting | Passed |
+| Ruff formatting | 218 files compliant |
+| Django system checks | Passed |
+| Pending model migrations | None |
+| Standard test suite | 622/622 passed |
+| Public Demo test suite | 51/51 passed |
+
+#### Gunicorn Validation — 2026-11-30
+
+The updated readiness implementation was subsequently
+validated using a dedicated production-like Gunicorn container.
+
+The production image was rebuilt to include the updated
+implementation.
+
+| Configuration | Value |
+|---|---|
+| Gunicorn version | 27.0.1 |
+| Worker class | sync |
+| Number of workers | 2 |
+| Worker timeout | 120 seconds |
+| Django DEBUG | False |
+| Public Demo mode | Enabled |
+| OpenTelemetry | Disabled |
+| HTTPS redirection | Enabled |
+
+The production healthcheck configuration was verified directly
+from the running container.
+
+The validation used internal HTTP requests with the production
+Host and forwarded protocol headers. Caddy was not required
+for this targeted validation.
+
+##### Normal Operation
+
+Five sequential requests were issued to each health endpoint.
+
+| Metric | Liveness | Readiness |
+|---|---:|---:|
+| Successful HTTP 200 responses | 5/5 | 5/5 |
+| Minimum duration | 1 ms | 13 ms |
+| Maximum duration | 14 ms | 22 ms |
+| Mean duration | 3.8 ms | 16.2 ms |
+| Median duration | 1 ms | 14 ms |
+
+##### Demonstration Database Outage
+
+The demonstration database container was stopped while the
+Gunicorn validation container remained running.
+
+Three sequential requests were issued to each health endpoint.
+
+| Metric | Liveness | Readiness |
+|---|---:|---:|
+| Expected HTTP status | 200 | 503 |
+| Expected responses received | 3/3 | 3/3 |
+| Minimum duration | 4 ms | 8.023 s |
+| Maximum duration | 15 ms | 8.029 s |
+| Mean duration | 9 ms | 8.025 s |
+
+Both the local Public Demo web container and the Gunicorn
+validation container became unhealthy.
+
+The standard application environment remained healthy.
+
+The five most recent Gunicorn container healthchecks failed
+through HTTP request timeouts.
+
+Django logs confirmed that the readiness endpoint generated
+HTTP 503 responses.
+
+No Gunicorn worker timeout or unexpected worker restart was
+observed.
+
+##### Concurrent Health Requests
+
+Two readiness requests were issued concurrently while the
+demonstration database remained unavailable.
+
+A liveness request was issued approximately 500 milliseconds
+later.
+
+| Request | Relative start time | HTTP status | Duration |
+|---|---:|---:|---:|
+| Readiness 1 | 0.001 s | 503 | 8.035 s |
+| Readiness 2 | 0.002 s | 503 | 8.034 s |
+| Liveness | 0.507 s | 200 | 7.531 s |
+
+The liveness request completed at approximately the same time
+as the two readiness requests.
+
+This result is consistent with temporary saturation of both
+synchronous Gunicorn workers.
+
+The liveness endpoint remained functionally independent of
+database connectivity, but its responsiveness was affected
+by worker availability.
+
+Both workers remained active after the test.
+
+The automatic Docker healthcheck remained enabled during
+the experiment and could also contribute to worker occupancy.
+
+This was a targeted concurrency experiment rather than an
+isolated concurrency benchmark or a sustained load test.
+
+##### Automatic Recovery
+
+The demonstration database container was restarted without
+restarting either web container.
+
+| Validation criterion | Result |
+|---|---|
+| Gunicorn container health restored | Passed |
+| Local Public Demo container health restored | Passed |
+| Standard environment remained healthy | Passed |
+| Healthcheck failure streak after recovery | 0 |
+| Web container restart count | 0 |
+| Manual web restart required | No |
+
+Five additional sequential requests were issued to each
+health endpoint after recovery.
+
+| Metric | Liveness | Readiness |
+|---|---:|---:|
+| Successful HTTP 200 responses | 5/5 | 5/5 |
+| Minimum duration | 1 ms | 13 ms |
+| Maximum duration | 17 ms | 23 ms |
+| Mean duration | 4.4 ms | 15.8 ms |
+| Median duration | 1 ms | 14 ms |
+
+Response times returned to the observed nominal range.
+
+No persistent performance degradation was observed in the
+post-recovery sample.
+
+##### Shutdown and Cleanup
+
+The dedicated Gunicorn validation container was stopped
+gracefully and removed.
+
+| Validation criterion | Result |
+|---|---|
+| SIGTERM handled | Yes |
+| Both workers exited | Yes |
+| Gunicorn master shutdown | Completed |
+| Container exit code | 0 |
+| Out-of-memory termination | No |
+| Validation container removed | Yes |
+| Remaining application containers | 5 healthy |
+| Persistent database volumes retained | 3 |
+| Dangling volumes | 0 |
+
+#### Final Assessment
+
+The readiness coverage gap has been addressed and validated
+in both the local Docker Compose environments and the
+production-like Gunicorn environment.
+
+The updated implementation correctly detects demonstration
+database unavailability and supports automatic health recovery.
+
+The following limitations remain:
+
+- PostgreSQL connection timeouts do not strictly bound DNS
+  resolution latency;
+- synchronous Gunicorn workers can become temporarily
+  saturated during slow dependency checks;
+- the reference dataset check does not independently verify
+  every demonstration dataset;
+- repeated requests to the public readiness endpoint may
+  contribute to worker saturation;
+- sustained traffic and application capacity have not been
+  evaluated;
+- validation on the target production server remains required.
+
+The initial two-worker Gunicorn configuration, healthcheck
+timeouts and default DNS resolver settings were retained.
+
+No additional application code changes were introduced
+following the Gunicorn validation.
+
+The current healthcheck configuration and its operational
+limitations are documented in the
+[Deployment Guide](../deployment.md#10-health-checks-and-validation).
 
 ### 10.3. Environment Isolation
 

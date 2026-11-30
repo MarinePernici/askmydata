@@ -1,6 +1,9 @@
+from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from django.shortcuts import render
+
+from config.health import is_demo_database_available
 
 
 def landing(request):
@@ -16,6 +19,9 @@ def health_ready(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
     except DatabaseError:
+        return JsonResponse({"status": "unavailable"}, status=503)
+
+    if settings.PUBLIC_DEMO_MODE and not is_demo_database_available():
         return JsonResponse({"status": "unavailable"}, status=503)
 
     return JsonResponse({"status": "ok"})
