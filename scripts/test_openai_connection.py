@@ -34,7 +34,7 @@ def main() -> None:
         ]
     )
 
-    print(f"Model: {response.model}")
+    print(f"Model: {response.usage.model}")
     print(f"Response: {response.content}")
 
 
