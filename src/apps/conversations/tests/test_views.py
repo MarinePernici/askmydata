@@ -703,6 +703,91 @@ class ConversationViewTests(TestCase):
 
         self.assertNotIn(" open", details)
 
+    def test_conversation_detail_orders_developer_pipeline_steps(self):
+        user = get_user_model().objects.create_user(
+            username="developer-mode-step-order",
+            password="test-password",
+        )
+        UserPreferences.objects.create(
+            user=user,
+            developer_mode=True,
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+        )
+        conversation = Conversation.objects.create(
+            project=project,
+            title="Sales analysis",
+        )
+        assistant_message = Message.objects.create(
+            conversation=conversation,
+            role=Message.Role.ASSISTANT,
+            content="There are 42 customers.",
+            sequence_number=1,
+        )
+        run = QuestionRun.objects.create(
+            project=project,
+            conversation=conversation,
+            assistant_message=assistant_message,
+            status=QuestionRun.Status.COMPLETED,
+        )
+
+        for step in (
+            "query_execution",
+            "result_validation",
+            "sql_generation",
+            "answer_generation",
+            "sql_validation",
+            "custom_step",
+        ):
+            ExecutionTrace.objects.create(
+                question_run=run,
+                step=step,
+                status=ExecutionTrace.Status.COMPLETED,
+                duration_ms=10,
+            )
+
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse(
+                "conversation-detail",
+                kwargs={
+                    "project_id": project.id,
+                    "conversation_id": conversation.id,
+                },
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        message = response.context["conversation_messages"][0]
+        steps = message.developer_details["steps"]
+
+        expected_names = [
+            "SQL generation",
+            "SQL validation",
+            "Query execution",
+            "Result validation",
+            "Answer generation",
+            "Custom step",
+        ]
+
+        self.assertEqual(
+            [step["name"] for step in steps],
+            expected_names,
+        )
+
+        content = response.content.decode()
+        details_start = content.index('<details class="developer-details">')
+        details_end = content.index("</details>", details_start)
+        details = content[details_start:details_end]
+
+        positions = [details.index(name) for name in expected_names]
+
+        self.assertEqual(positions, sorted(positions))
+
     def test_conversation_detail_translates_developer_details_in_french(self):
         user = get_user_model().objects.create_user(
             username="developer-mode-french",

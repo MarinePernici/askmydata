@@ -40,6 +40,7 @@ DEVELOPER_STEP_LABELS = {
     "result_validation": _("Result validation"),
     "answer_generation": _("Answer generation"),
 }
+DEVELOPER_STEP_ORDER = {step: index for index, step in enumerate(DEVELOPER_STEP_LABELS)}
 
 
 def _get_developer_status_badge(status):
@@ -60,7 +61,13 @@ def _build_developer_details(message):
     if run is None:
         return None
 
-    traces = list(run.execution_traces.all())
+    traces = sorted(
+        run.execution_traces.all(),
+        key=lambda trace: DEVELOPER_STEP_ORDER.get(
+            trace.step,
+            len(DEVELOPER_STEP_ORDER),
+        ),
+    )
 
     generated_sql = None
     for trace in traces:
