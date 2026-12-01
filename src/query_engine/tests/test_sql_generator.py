@@ -425,6 +425,23 @@ class SQLGeneratorTests(unittest.TestCase):
             "Write clarification questions in the same language as the user's question.",
             system_message.content,
         )
+        self.assertIn(
+            "If multiple date or timestamp columns represent different business events",
+            system_message.content,
+        )
+        self.assertIn(
+            "ask which event should define the requested time period",
+            system_message.content,
+        )
+        self.assertIn(
+            "Determine the response language from the current user's question",
+            system_message.content,
+        )
+        self.assertIn(
+            "Use the conversation history only when the current question does not "
+            "provide enough linguistic context.",
+            system_message.content,
+        )
 
     def test_generate_instructs_model_to_preserve_question_constraints(self):
         provider = FakeLLMProvider()
@@ -475,5 +492,21 @@ class SQLGeneratorTests(unittest.TestCase):
         )
         self.assertIn(
             "without giving formula examples",
+            system_message.content,
+        )
+        self.assertIn(
+            "Generate only the joins and filters necessary to answer the question.",
+            system_message.content,
+        )
+        self.assertIn(
+            "Distinguish domain context and entity descriptions from actual filter conditions.",
+            system_message.content,
+        )
+        self.assertIn(
+            "Do not assume that a term mentioned in the question is a stored categorical value",
+            system_message.content,
+        )
+        self.assertIn(
+            "When comparing human-readable text values, use case-insensitive comparisons",
             system_message.content,
         )

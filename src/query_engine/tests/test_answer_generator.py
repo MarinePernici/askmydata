@@ -114,6 +114,22 @@ class AnswerGeneratorTests(unittest.TestCase):
             user_message.content,
             "How many orders are there?",
         )
+        self.assertIn(
+            "Do not add currencies, currency symbols, measurement units",
+            system_message.content,
+        )
+        self.assertIn(
+            "Determine the response language from the user's question",
+            system_message.content,
+        )
+        self.assertIn(
+            "Return plain text only. Do not use Markdown formatting",
+            system_message.content,
+        )
+        self.assertIn(
+            "Use simple numbered lists or plain-text bullet lists",
+            system_message.content,
+        )
 
 
 if __name__ == "__main__":
