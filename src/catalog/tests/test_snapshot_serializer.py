@@ -33,6 +33,7 @@ class CatalogSnapshotSerializerTests(unittest.TestCase):
         self.assertEqual(
             result,
             {
+                "business_context": "",
                 "tables": [
                     {
                         "schema": "sales",
@@ -49,7 +50,7 @@ class CatalogSnapshotSerializerTests(unittest.TestCase):
                         "relationships": [],
                         "semantic_metadata": None,
                     }
-                ]
+                ],
             },
         )
 
@@ -119,4 +120,17 @@ class CatalogSnapshotSerializerTests(unittest.TestCase):
                     "purchases",
                 ],
             },
+        )
+
+    def test_serialize_includes_business_context(self):
+        catalog = KnowledgeCatalog(
+            tables=(),
+            business_context="All matches are badminton matches.",
+        )
+
+        result = CatalogSnapshotSerializer().serialize(catalog)
+
+        self.assertEqual(
+            result["business_context"],
+            "All matches are badminton matches.",
         )

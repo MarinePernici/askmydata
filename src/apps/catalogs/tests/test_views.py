@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.html import escape
 
 from apps.authentication.models import DailyUsage
 from apps.catalogs.exceptions import (
@@ -21,6 +22,7 @@ from catalog.types import (
     SemanticMetadata,
     TableMetadata,
 )
+from config.demo_datasets import DEMO_DATASETS
 from connectors.types import ColumnMetadata
 
 
@@ -65,6 +67,8 @@ class CatalogScopeViewTests(TestCase):
             owner=user,
             name="My project",
         )
+
+        DataSource.objects.create(project=project)
 
         catalog_scope_service_class.return_value.discover_available_tables.return_value = {}
 
@@ -852,6 +856,536 @@ class CatalogScopeViewTests(TestCase):
         )
 
 
+@override_settings(PUBLIC_DEMO_MODE=False)
+@patch(
+    "apps.catalogs.scope_service.CatalogScopeService.discover_available_tables",
+    return_value={
+        "sales": ["customers", "orders"],
+    },
+)
+class CatalogSetupBusinessContextViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="catalog-setup-user",
+            password="test-password",
+        )
+
+        self.project = Project.objects.create(
+            owner=self.user,
+            name="Catalog setup project",
+            status=Project.Status.CONFIGURING,
+            business_context="Original business context.",
+        )
+
+        self.data_source = DataSource.objects.create(
+            project=self.project,
+        )
+
+        self.scope = CatalogScope.objects.create(
+            project=self.project,
+            selected_tables=[
+                {"schema": "sales", "table": "customers"},
+            ],
+        )
+
+        self.client.force_login(self.user)
+
+        self.url = reverse(
+            "catalog-scope",
+            kwargs={"project_id": self.project.id},
+        )
+
+    def _assert_configuration_unchanged(self):
+        self.project.refresh_from_db()
+        self.scope.refresh_from_db()
+
+        self.assertEqual(
+            self.project.business_context,
+            "Original business context.",
+        )
+        self.assertEqual(
+            self.scope.selected_tables,
+            [
+                {"schema": "sales", "table": "customers"},
+            ],
+        )
+
+    def _assert_redirect_to_confirmation(self, response):
+        self.assertRedirects(
+            response,
+            reverse(
+                "catalog-confirmation",
+                kwargs={"project_id": self.project.id},
+            ),
+            fetch_redirect_response=False,
+        )
+
+    def test_catalog_setup_prefills_saved_context_and_tables(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "catalogs/scope.html",
+        )
+
+        form = response.context["business_context_form"]
+
+        self.assertEqual(
+            form["business_context"].value(),
+            "Original business context.",
+        )
+        self.assertEqual(
+            response.context["selected_tables"],
+            {"sales.customers"},
+        )
+        self.assertContains(
+            response,
+            'name="business_context"',
+        )
+        self.assertContains(
+            response,
+            'maxlength="2000"',
+        )
+
+        html = response.content.decode()
+        form_html = html.split(
+            '<form method="post" class="wizard-form">',
+            1,
+        )[1].split("</form>", 1)[0]
+
+        self.assertIn(
+            'name="business_context"',
+            form_html,
+        )
+        self.assertLess(
+            form_html.index('name="business_context"'),
+            form_html.index('name="tables"'),
+        )
+
+    def test_catalog_setup_saves_context_and_selection(
+        self,
+        discover_available_tables,
+    ):
+        business_context = (
+            "This dataset contains sales data.\n"
+            "Customers and orders are distinct entities."
+        )
+
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": business_context,
+                "tables": ["sales.orders"],
+            },
+        )
+
+        self._assert_redirect_to_confirmation(response)
+
+        self.project.refresh_from_db()
+        self.scope.refresh_from_db()
+
+        self.assertEqual(
+            self.project.business_context,
+            business_context,
+        )
+        self.assertEqual(
+            self.scope.selected_tables,
+            [
+                {"schema": "sales", "table": "orders"},
+            ],
+        )
+
+    def test_catalog_setup_accepts_empty_context(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": "",
+                "tables": ["sales.orders"],
+            },
+        )
+
+        self._assert_redirect_to_confirmation(response)
+
+        self.project.refresh_from_db()
+        self.scope.refresh_from_db()
+
+        self.assertEqual(self.project.business_context, "")
+        self.assertEqual(
+            self.scope.selected_tables,
+            [
+                {"schema": "sales", "table": "orders"},
+            ],
+        )
+
+    def test_catalog_setup_accepts_maximum_context_length(
+        self,
+        discover_available_tables,
+    ):
+        business_context = "a" * 2000
+
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": business_context,
+                "tables": ["sales.orders"],
+            },
+        )
+
+        self._assert_redirect_to_confirmation(response)
+
+        self.project.refresh_from_db()
+
+        self.assertEqual(
+            self.project.business_context,
+            business_context,
+        )
+
+    def test_catalog_setup_rejects_context_exceeding_maximum_length(
+        self,
+        discover_available_tables,
+    ):
+        business_context = "a" * 2001
+
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": business_context,
+                "tables": ["sales.orders"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        form = response.context["business_context_form"]
+
+        self.assertIn(
+            "business_context",
+            form.errors,
+        )
+        self.assertEqual(
+            form["business_context"].value(),
+            business_context,
+        )
+        self.assertEqual(
+            response.context["selected_tables"],
+            {"sales.orders"},
+        )
+
+        self._assert_configuration_unchanged()
+
+    def test_catalog_setup_rejects_empty_selection(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": "Updated context.",
+                "tables": [],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Select at least one table.",
+        )
+
+        self._assert_configuration_unchanged()
+
+    def test_catalog_setup_rejects_unauthorized_table(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": "Updated context.",
+                "tables": [
+                    "sales.orders",
+                    "secret.admin_users",
+                ],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Invalid table selection.",
+        )
+
+        self._assert_configuration_unchanged()
+
+    def test_catalog_setup_rejects_malformed_table_selection(
+        self,
+        discover_available_tables,
+    ):
+        for value in ("orders", ".orders", "sales.", ""):
+            with self.subTest(value=value):
+                response = self.client.post(
+                    self.url,
+                    {
+                        "business_context": "Updated context.",
+                        "tables": [
+                            "sales.orders",
+                            value,
+                        ],
+                    },
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    "Invalid table selection.",
+                )
+
+                self._assert_configuration_unchanged()
+
+    def test_catalog_setup_deduplicates_and_sorts_selection(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": "Updated context.",
+                "tables": [
+                    "sales.orders",
+                    "sales.customers",
+                    "sales.orders",
+                ],
+            },
+        )
+
+        self._assert_redirect_to_confirmation(response)
+
+        self.scope.refresh_from_db()
+
+        self.assertEqual(
+            self.scope.selected_tables,
+            [
+                {"schema": "sales", "table": "customers"},
+                {"schema": "sales", "table": "orders"},
+            ],
+        )
+
+    def test_catalog_setup_rolls_back_selection_when_context_save_fails(
+        self,
+        discover_available_tables,
+    ):
+        with (
+            patch.object(
+                Project,
+                "save",
+                side_effect=RuntimeError(
+                    "Simulated persistence failure.",
+                ),
+            ),
+            self.assertRaisesMessage(
+                RuntimeError,
+                "Simulated persistence failure.",
+            ),
+        ):
+            self.client.post(
+                self.url,
+                {
+                    "business_context": "Updated context.",
+                    "tables": ["sales.orders"],
+                },
+            )
+
+        self._assert_configuration_unchanged()
+
+
+@override_settings(PUBLIC_DEMO_MODE=True)
+@patch(
+    "apps.catalogs.scope_service.CatalogScopeService.discover_available_tables",
+    return_value={
+        "public": ["customer", "payment"],
+    },
+)
+class DemoCatalogSetupBusinessContextViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="demo-catalog-setup-user",
+            password="test-password",
+        )
+
+        self.project = Project.objects.create(
+            owner=self.user,
+            name="Demo catalog setup project",
+            status=Project.Status.CONFIGURING,
+        )
+
+        self.data_source = DataSource.objects.create(
+            project=self.project,
+            demo_dataset_key="pagila",
+        )
+
+        self.client.force_login(self.user)
+
+        self.url = reverse(
+            "catalog-scope",
+            kwargs={"project_id": self.project.id},
+        )
+
+    def _assert_redirect_to_confirmation(self, response):
+        self.assertRedirects(
+            response,
+            reverse(
+                "catalog-confirmation",
+                kwargs={"project_id": self.project.id},
+            ),
+            fetch_redirect_response=False,
+        )
+
+    def test_demo_catalog_setup_displays_predefined_context(
+        self,
+        discover_available_tables,
+    ):
+        for dataset_key, dataset in DEMO_DATASETS.items():
+            with self.subTest(dataset=dataset_key):
+                self.data_source.demo_dataset_key = dataset_key
+                self.data_source.save(
+                    update_fields=["demo_dataset_key"],
+                )
+
+                response = self.client.get(self.url)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["demo_mode"])
+                self.assertEqual(
+                    response.context["business_context"],
+                    dataset.business_context,
+                )
+                self.assertContains(
+                    response,
+                    escape(dataset.business_context),
+                )
+                self.assertNotContains(
+                    response,
+                    'name="business_context"',
+                )
+                self.assertNotIn(
+                    "business_context",
+                    response.context["business_context_form"].fields,
+                )
+
+                html = response.content.decode()
+
+                textarea_attributes = html.split(
+                    'id="id_demo_business_context"',
+                    1,
+                )[1].split(">", 1)[0]
+
+                self.assertIn(
+                    "readonly",
+                    textarea_attributes,
+                )
+
+    def test_demo_catalog_setup_saves_selection_without_context(
+        self,
+        discover_available_tables,
+    ):
+        response = self.client.post(
+            self.url,
+            {
+                "tables": ["public.customer"],
+            },
+        )
+
+        self._assert_redirect_to_confirmation(response)
+
+        self.project.refresh_from_db()
+
+        self.assertEqual(self.project.business_context, "")
+        self.assertEqual(
+            self.project.catalog_scope.selected_tables,
+            [
+                {"schema": "public", "table": "customer"},
+            ],
+        )
+
+    def test_demo_catalog_setup_ignores_forged_context(
+        self,
+        discover_available_tables,
+    ):
+        for forged_context in (
+            "Unauthorized business context.",
+            "a" * 2001,
+        ):
+            with self.subTest(context_length=len(forged_context)):
+                response = self.client.post(
+                    self.url,
+                    {
+                        "business_context": forged_context,
+                        "tables": ["public.payment"],
+                    },
+                )
+
+                self._assert_redirect_to_confirmation(response)
+
+                self.project.refresh_from_db()
+
+                scope = CatalogScope.objects.get(
+                    project=self.project,
+                )
+
+                self.assertEqual(
+                    self.project.business_context,
+                    "",
+                )
+                self.assertEqual(
+                    scope.selected_tables,
+                    [
+                        {"schema": "public", "table": "payment"},
+                    ],
+                )
+
+    def test_demo_catalog_setup_rejects_invalid_selection(
+        self,
+        discover_available_tables,
+    ):
+        scope = CatalogScope.objects.create(
+            project=self.project,
+            selected_tables=[
+                {"schema": "public", "table": "customer"},
+            ],
+        )
+
+        response = self.client.post(
+            self.url,
+            {
+                "business_context": "Unauthorized context.",
+                "tables": ["secret.admin_users"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Invalid table selection.",
+        )
+
+        self.project.refresh_from_db()
+        scope.refresh_from_db()
+
+        self.assertEqual(self.project.business_context, "")
+        self.assertEqual(
+            scope.selected_tables,
+            [
+                {"schema": "public", "table": "customer"},
+            ],
+        )
+
+
 class CatalogConfirmationViewTests(TestCase):
     @patch(
         "apps.catalogs.scope_service.CatalogScopeService.discover_available_tables",
@@ -1056,6 +1590,7 @@ class CatalogConfirmationViewTests(TestCase):
         project = Project.objects.create(
             owner=user,
             name="Demo project",
+            business_context="Unauthorized custom context.",
         )
 
         DataSource.objects.create(
@@ -1089,6 +1624,26 @@ class CatalogConfirmationViewTests(TestCase):
         self.assertNotContains(response, "internal-secret-host")
         self.assertNotContains(response, "internal-secret-database")
 
+        expected_context = DEMO_DATASETS["pagila"].business_context
+
+        self.assertEqual(
+            response.context["business_context"],
+            expected_context,
+        )
+        self.assertContains(
+            response,
+            "Business context",
+        )
+        self.assertContains(
+            response,
+            expected_context,
+            html=True,
+        )
+        self.assertNotContains(
+            response,
+            "Unauthorized custom context.",
+        )
+
         discover_available_tables.assert_called_once_with(project)
 
     @override_settings(PUBLIC_DEMO_MODE=False)
@@ -1108,6 +1663,7 @@ class CatalogConfirmationViewTests(TestCase):
         project = Project.objects.create(
             owner=user,
             name="Standard project",
+            business_context="This dataset contains customer orders.",
         )
 
         DataSource.objects.create(
@@ -1138,6 +1694,18 @@ class CatalogConfirmationViewTests(TestCase):
         self.assertContains(response, "standard-db-host")
         self.assertContains(response, "standard-database")
         self.assertNotContains(response, "demo-postgresql")
+        self.assertEqual(
+            response.context["business_context"],
+            project.business_context,
+        )
+        self.assertContains(
+            response,
+            "Business context",
+        )
+        self.assertContains(
+            response,
+            project.business_context,
+        )
 
         discover_available_tables.assert_called_once_with(project)
 
@@ -1194,6 +1762,44 @@ class CatalogConfirmationViewTests(TestCase):
             "Unable to decrypt data source credentials.",
         )
 
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    @patch(
+        "apps.catalogs.scope_service.CatalogScopeService.discover_available_tables",
+        return_value={"public": ["customers"]},
+    )
+    def test_confirmation_hides_empty_business_context(
+        self,
+        discover_available_tables,
+    ):
+        user = get_user_model().objects.create_user(
+            username="empty-context-confirmation",
+            password="test-password",
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+        )
+        DataSource.objects.create(project=project)
+        CatalogScope.objects.create(
+            project=project,
+            selected_tables=[
+                {"schema": "public", "table": "customers"},
+            ],
+        )
+
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse(
+                "catalog-confirmation",
+                kwargs={"project_id": project.id},
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["business_context"], "")
+        self.assertNotContains(response, "Business context")
+
 
 class CatalogDetailViewTests(TestCase):
     @patch("apps.catalogs.views.CatalogReader")
@@ -1208,6 +1814,7 @@ class CatalogDetailViewTests(TestCase):
         project = Project.objects.create(
             owner=user,
             name="My project",
+            business_context="Pending business context.",
         )
         catalog_model = KnowledgeCatalog.objects.create(
             project=project,
@@ -1216,6 +1823,7 @@ class CatalogDetailViewTests(TestCase):
         )
         catalog = DomainKnowledgeCatalog(
             tables=(),
+            business_context="Active catalog business context.",
         )
 
         catalog_reader_class.return_value.get_current.return_value = catalog
@@ -1233,6 +1841,18 @@ class CatalogDetailViewTests(TestCase):
         self.assertEqual(response.context["project"], project)
         self.assertEqual(response.context["catalog_model"], catalog_model)
         self.assertEqual(response.context["catalog"], catalog)
+        self.assertContains(
+            response,
+            "Business context",
+        )
+        self.assertContains(
+            response,
+            "Active catalog business context.",
+        )
+        self.assertNotContains(
+            response,
+            "Pending business context.",
+        )
 
         catalog_reader_class.return_value.get_current.assert_called_once_with(project)
 
@@ -1504,6 +2124,88 @@ class CatalogDetailViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Regenerate catalog")
         self.assertContains(response, "disabled")
+
+    @patch("apps.catalogs.views.CatalogReader")
+    def test_catalog_detail_hides_empty_business_context(
+        self,
+        catalog_reader_class,
+    ):
+        user = get_user_model().objects.create_user(
+            username="empty-catalog-context",
+            password="test-password",
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+            business_context="Pending business context.",
+        )
+        KnowledgeCatalog.objects.create(
+            project=project,
+            status=KnowledgeCatalog.Status.READY,
+            version=1,
+        )
+
+        catalog_reader_class.return_value.get_current.return_value = (
+            DomainKnowledgeCatalog(tables=())
+        )
+
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse(
+                "catalog-detail",
+                kwargs={"project_id": project.id},
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Business context")
+        self.assertNotContains(response, "Pending business context.")
+
+    @patch("apps.catalogs.views.CatalogReader")
+    def test_catalog_detail_escapes_business_context_html(
+        self,
+        catalog_reader_class,
+    ):
+        user = get_user_model().objects.create_user(
+            username="catalog-context-html",
+            password="test-password",
+        )
+        project = Project.objects.create(
+            owner=user,
+            name="My project",
+        )
+        KnowledgeCatalog.objects.create(
+            project=project,
+            status=KnowledgeCatalog.Status.READY,
+            version=1,
+        )
+
+        catalog_reader_class.return_value.get_current.return_value = (
+            DomainKnowledgeCatalog(
+                tables=(),
+                business_context="<script>alert(1)</script>",
+            )
+        )
+
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse(
+                "catalog-detail",
+                kwargs={"project_id": project.id},
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            "<script>alert(1)</script>",
+        )
+        self.assertContains(
+            response,
+            "&lt;script&gt;alert(1)&lt;/script&gt;",
+        )
 
 
 @patch("apps.catalogs.views.create_catalog_service")

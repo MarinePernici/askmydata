@@ -16,7 +16,7 @@ AskMyData builds a semantic Knowledge Catalog from the selected database schema,
 
 - Natural-language exploration of PostgreSQL data
 - Automatic database schema discovery
-- Semantic Knowledge Catalog with generated descriptions and business-oriented synonyms
+- Semantic Knowledge Catalog with generated descriptions, business-oriented synonyms and optional business context
 - Controlled natural-language-to-SQL pipeline
 - Mandatory SQL validation before execution
 - Read-only access to external data sources
@@ -63,6 +63,10 @@ It combines:
 Each project defines a **Catalog Scope** containing the schemas and tables available for exploration.
 
 The Knowledge Catalog can be regenerated from the current source schema while preserving this scope.
+
+Optional business context improves semantic enrichment and SQL generation.
+It is user-defined in Standard mode and predefined for each Public Demo
+dataset. Changes take effect after successful catalog regeneration.
 
 ## Conversational Data Exploration
 

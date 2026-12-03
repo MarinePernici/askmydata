@@ -1,3 +1,5 @@
+import json
+
 from catalog.types import KnowledgeCatalog
 
 
@@ -6,6 +8,18 @@ class CatalogSerializer:
 
     def serialize(self, catalog: KnowledgeCatalog) -> str:
         lines: list[str] = []
+
+        if catalog.business_context:
+            lines.extend(
+                [
+                    "BUSINESS CONTEXT",
+                    json.dumps(
+                        catalog.business_context,
+                        ensure_ascii=False,
+                    ),
+                    "",
+                ]
+            )
 
         for table in catalog.tables:
             lines.append(f"TABLE {table.schema}.{table.name}")

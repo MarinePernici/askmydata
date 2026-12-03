@@ -1,13 +1,14 @@
 from dataclasses import replace
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from apps.catalogs.exceptions import (
     CatalogScopeNotConfiguredError,
     DataSourceNotConfiguredError,
 )
 from apps.catalogs.models import CatalogScope, KnowledgeCatalog, SchemaSnapshot
+from apps.catalogs.readers import CatalogReader
 from apps.catalogs.services import CatalogService
 from apps.data_sources.exceptions import DataSourceConfigurationError
 from apps.data_sources.models import DataSource
@@ -15,6 +16,7 @@ from apps.projects.models import Project
 from apps.projects.tests.factories import create_test_project
 from catalog.exceptions import SemanticEnrichmentError
 from catalog.types import SemanticMetadata
+from config.demo_datasets import DEMO_DATASETS
 from connectors.types import ColumnMetadata
 
 
@@ -71,7 +73,8 @@ class CatalogStatusCheckingConnector:
 
 class FakeSemanticEnricher:
     def enrich_catalog(self, catalog):
-        return type(catalog)(
+        return replace(
+            catalog,
             tables=tuple(
                 replace(
                     table,
@@ -81,7 +84,7 @@ class FakeSemanticEnricher:
                     ),
                 )
                 for table in catalog.tables
-            )
+            ),
         )
 
 
@@ -1144,4 +1147,298 @@ class CatalogServiceTests(TestCase):
                 )
             ),
             [1, 2],
+        )
+
+
+@override_settings(PUBLIC_DEMO_MODE=False)
+class CatalogBusinessContextTests(TestCase):
+    def setUp(self):
+        self.project = create_test_project(
+            name="Business context project",
+            status=Project.Status.CONFIGURING,
+        )
+
+        self.project.business_context = "Original business context."
+        self.project.save(update_fields=["business_context"])
+
+        self.data_source = DataSource(
+            project=self.project,
+            host="localhost",
+            port=5432,
+            database="example",
+            username="readonly",
+        )
+        self.data_source.set_password("secret-password")
+        self.data_source.save()
+
+        CatalogScope.objects.create(
+            project=self.project,
+            selected_tables=[
+                {
+                    "schema": "sales",
+                    "table": "orders",
+                }
+            ],
+        )
+
+        self.service = CatalogService(
+            connector_class=FakeConnector,
+        )
+
+    def test_standard_build_uses_project_business_context(self):
+        catalog = self.service.build_for_project(self.project)
+
+        self.assertEqual(
+            catalog.business_context,
+            "Original business context.",
+        )
+
+        snapshot = SchemaSnapshot.objects.get(
+            catalog__project=self.project,
+            version=1,
+        )
+
+        self.assertEqual(
+            snapshot.schema_data["business_context"],
+            "Original business context.",
+        )
+
+    def test_standard_build_supports_empty_business_context(self):
+        self.project.business_context = ""
+        self.project.save(update_fields=["business_context"])
+
+        catalog = self.service.build_for_project(self.project)
+
+        self.assertEqual(catalog.business_context, "")
+
+        snapshot = SchemaSnapshot.objects.get(
+            catalog__project=self.project,
+            version=1,
+        )
+
+        self.assertEqual(
+            snapshot.schema_data["business_context"],
+            "",
+        )
+
+    def test_business_context_is_available_during_semantic_enrichment(self):
+        semantic_enricher = FakeSemanticEnricher()
+
+        service = CatalogService(
+            connector_class=FakeConnector,
+            semantic_enricher=semantic_enricher,
+        )
+
+        with patch.object(
+            semantic_enricher,
+            "enrich_catalog",
+            wraps=semantic_enricher.enrich_catalog,
+        ) as enrich_mock:
+            catalog = service.build_for_project(self.project)
+
+        enrich_mock.assert_called_once()
+
+        received_catalog = enrich_mock.call_args.args[0]
+
+        self.assertEqual(
+            received_catalog.business_context,
+            "Original business context.",
+        )
+        self.assertEqual(
+            catalog.business_context,
+            "Original business context.",
+        )
+
+        snapshot = SchemaSnapshot.objects.get(
+            catalog__project=self.project,
+            version=1,
+        )
+
+        self.assertEqual(
+            snapshot.schema_data["business_context"],
+            "Original business context.",
+        )
+        self.assertEqual(
+            snapshot.schema_data["tables"][0]["semantic_metadata"]["description"],
+            "Description for orders",
+        )
+
+    @override_settings(
+        PUBLIC_DEMO_MODE=True,
+        DEMO_DB_HOST="demo-db",
+        DEMO_DB_PORT=5432,
+    )
+    @patch.dict(
+        "os.environ",
+        {
+            "DEMO_EEG_PASSWORD": "test-secret",
+            "DEMO_PAGILA_PASSWORD": "test-secret",
+            "DEMO_OLIST_PASSWORD": "test-secret",
+            "DEMO_BADMINTON_PASSWORD": "test-secret",
+        },
+    )
+    def test_public_demo_uses_server_defined_business_context(self):
+        for version, (dataset_key, dataset) in enumerate(
+            DEMO_DATASETS.items(),
+            start=1,
+        ):
+            with self.subTest(dataset_key=dataset_key):
+                self.data_source.demo_dataset_key = dataset_key
+                self.data_source.save(
+                    update_fields=["demo_dataset_key"],
+                )
+
+                catalog = self.service.build_for_project(self.project)
+
+                self.assertEqual(
+                    catalog.business_context,
+                    dataset.business_context,
+                )
+
+                snapshot = SchemaSnapshot.objects.get(
+                    catalog__project=self.project,
+                    version=version,
+                )
+
+                self.assertEqual(
+                    snapshot.schema_data["business_context"],
+                    dataset.business_context,
+                )
+
+                self.project.refresh_from_db()
+
+                self.assertEqual(
+                    self.project.business_context,
+                    "Original business context.",
+                )
+
+    def test_regeneration_persists_updated_business_context(self):
+        self.service.build_for_project(self.project)
+
+        self.project.business_context = "Updated business context."
+        self.project.save(update_fields=["business_context"])
+
+        catalog = self.service.build_for_project(self.project)
+
+        self.assertEqual(
+            catalog.business_context,
+            "Updated business context.",
+        )
+
+        knowledge_catalog = KnowledgeCatalog.objects.get(
+            project=self.project,
+        )
+
+        self.assertEqual(knowledge_catalog.version, 2)
+        self.assertEqual(
+            knowledge_catalog.status,
+            KnowledgeCatalog.Status.READY,
+        )
+
+        first_snapshot = knowledge_catalog.snapshots.get(version=1)
+        second_snapshot = knowledge_catalog.snapshots.get(version=2)
+
+        self.assertEqual(
+            first_snapshot.schema_data["business_context"],
+            "Original business context.",
+        )
+        self.assertEqual(
+            second_snapshot.schema_data["business_context"],
+            "Updated business context.",
+        )
+
+    def test_failed_regeneration_preserves_previous_business_context(self):
+        self.service.build_for_project(self.project)
+
+        self.project.business_context = "Updated business context."
+        self.project.save(update_fields=["business_context"])
+
+        failing_service = CatalogService(
+            connector_class=FakeConnector,
+            semantic_enricher=FailingSemanticEnricher(),
+        )
+
+        with self.assertRaises(SemanticEnrichmentError):
+            failing_service.build_for_project(self.project)
+
+        self.project.refresh_from_db()
+
+        knowledge_catalog = KnowledgeCatalog.objects.get(
+            project=self.project,
+        )
+
+        self.assertEqual(knowledge_catalog.version, 1)
+        self.assertEqual(
+            knowledge_catalog.status,
+            KnowledgeCatalog.Status.READY,
+        )
+        self.assertEqual(
+            self.project.status,
+            Project.Status.READY,
+        )
+        self.assertEqual(
+            self.project.business_context,
+            "Updated business context.",
+        )
+        self.assertEqual(
+            knowledge_catalog.snapshots.count(),
+            1,
+        )
+
+        snapshot = knowledge_catalog.snapshots.get(version=1)
+
+        self.assertEqual(
+            snapshot.schema_data["business_context"],
+            "Original business context.",
+        )
+
+    def test_active_business_context_changes_only_after_successful_regeneration(
+        self,
+    ):
+        reader = CatalogReader()
+
+        self.service.build_for_project(self.project)
+        self.project.refresh_from_db()
+
+        self.assertEqual(
+            reader.get_current(self.project).business_context,
+            "Original business context.",
+        )
+
+        self.project.business_context = "Second business context."
+        self.project.save(update_fields=["business_context"])
+
+        self.assertEqual(
+            reader.get_current(self.project).business_context,
+            "Original business context.",
+        )
+
+        self.service.build_for_project(self.project)
+        self.project.refresh_from_db()
+
+        self.assertEqual(
+            reader.get_current(self.project).business_context,
+            "Second business context.",
+        )
+
+        self.project.business_context = "Third business context."
+        self.project.save(update_fields=["business_context"])
+
+        failing_service = CatalogService(
+            connector_class=FakeConnector,
+            semantic_enricher=FailingSemanticEnricher(),
+        )
+
+        with self.assertRaises(SemanticEnrichmentError):
+            failing_service.build_for_project(self.project)
+
+        self.project.refresh_from_db()
+
+        self.assertEqual(
+            self.project.business_context,
+            "Third business context.",
+        )
+        self.assertEqual(
+            reader.get_current(self.project).business_context,
+            "Second business context.",
         )

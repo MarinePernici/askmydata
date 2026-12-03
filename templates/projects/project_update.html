@@ -11,21 +11,23 @@
 </header>
 
 <div class="settings-content">
-    <section class="settings-section">
-        <div class="section-header">
-            <div class="section-header-content">
-                <h2 class="section-header-title">{% translate "General" %}</h2>
+    <form method="post" class="settings-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
             </div>
-        </div>
+        {% endif %}
 
-        <form method="post" class="settings-form">
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-                <div class="form-errors">
-                    {{ form.non_field_errors }}
+        <section class="settings-section">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <h2 class="section-header-title">
+                        {% translate "General information" %}
+                    </h2>
                 </div>
-            {% endif %}
+            </div>
 
             <div class="form-field">
                 <label
@@ -41,7 +43,7 @@
                     id="{{ form.name.id_for_label }}"
                     value="{{ form.name.value|default_if_none:'' }}"
                     class="form-input"
-                    maxlength="255"
+                    maxlength="{{ form.name.field.max_length }}"
                     {% if form.name.field.required %}required{% endif %}
                     {% if form.name.errors %}aria-invalid="true"{% endif %}
                     {% if project.is_archived %}disabled{% endif %}
@@ -60,30 +62,45 @@
                     {% translate "Description" %}
                 </label>
 
-                <input
-                    type="text"
+                <textarea
                     name="{{ form.description.html_name }}"
                     id="{{ form.description.id_for_label }}"
-                    value="{{ form.description.value|default_if_none:'' }}"
-                    class="form-input"
+                    class="form-textarea"
+                    rows="3"
                     {% if form.description.errors %}aria-invalid="true"{% endif %}
                     {% if project.is_archived %}disabled{% endif %}
-                >
+                >{{ form.description.value|default_if_none:'' }}</textarea>
 
                 {% for error in form.description.errors %}
                     <span class="form-error">{{ error }}</span>
                 {% endfor %}
             </div>
+        </section>
 
-            {% if not project.is_archived %}
-                <div class="settings-actions">
-                    <button type="submit" class="btn btn-primary">
-                        {% translate "Save changes" %}
-                    </button>
+        <section class="settings-section">
+            <div class="section-header">
+                <div class="section-header-content">
+                    <h2 class="section-header-title">
+                        {% translate "Catalog configuration" %}
+                    </h2>
                 </div>
+            </div>
+
+            {% if demo_mode %}
+                {% include "components/business_context_readonly.html" %}
+            {% else %}
+                {% include "components/business_context_field.html" with show_regeneration_notice=True %}
             {% endif %}
-        </form>
-    </section>
+        </section>
+
+        {% if not project.is_archived %}
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% translate "Save changes" %}
+                </button>
+            </div>
+        {% endif %}
+    </form>
 
     <section class="settings-section settings-danger-section">
         <div class="section-header">

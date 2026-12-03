@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AskMyData\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 11:32+0000\n"
-"PO-Revision-Date: 2026-11-30\n"
+"POT-Creation-Date: 2026-12-03 12:15+0000\n"
+"PO-Revision-Date: 2026-12-03\n"
 "Last-Translator: Marine Pernici\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -50,9 +50,7 @@ msgstr "Vous avez atteint votre limite quotidienne de questions (%(limit)s)."
 #: src/apps/authentication/usage_limits.py:62
 #, python-format
 msgid "You have reached your daily catalog generation limit (%(limit)s)."
-msgstr ""
-"Vous avez atteint votre limite quotidienne de générations de catalogue "
-"(%(limit)s)."
+msgstr "Vous avez atteint votre limite quotidienne de générations de catalogue (%(limit)s)."
 
 #: src/apps/authentication/views.py:124
 msgid "An active invitation already exists for this email."
@@ -89,35 +87,36 @@ msgstr "Obsolète"
 msgid "Failed"
 msgstr "Échec"
 
-#: src/apps/catalogs/views.py:147 src/apps/catalogs/views.py:255
-#: src/apps/catalogs/views.py:342
-msgid ""
-"The data source configuration is invalid. Configure the data source again."
-msgstr ""
-"La configuration de la source de données est invalide. Configurez à nouveau "
-"la source de données."
+#: src/apps/catalogs/scope_service.py:55
+msgid "Select at least one table."
+msgstr "Sélectionnez au moins une table."
 
-#: src/apps/catalogs/views.py:321
+#: src/apps/catalogs/scope_service.py:58 src/apps/catalogs/views.py:176
+msgid "Invalid table selection."
+msgstr "Sélection de tables invalide."
+
+#: src/apps/catalogs/views.py:151 src/apps/catalogs/views.py:292
+#: src/apps/catalogs/views.py:382
+msgid "The data source configuration is invalid. Configure the data source again."
+msgstr "La configuration de la source de données est invalide. Configurez à nouveau la source de données."
+
+#: src/apps/catalogs/views.py:361
 msgid "Configure a data source before building the catalog."
 msgstr "Configurez une source de données avant de générer le catalogue."
 
-#: src/apps/catalogs/views.py:331
+#: src/apps/catalogs/views.py:371
 msgid "Select the project data before building the catalog."
 msgstr "Sélectionnez les données du projet avant de générer le catalogue."
 
-#: src/apps/catalogs/views.py:359
+#: src/apps/catalogs/views.py:399
 msgid "Unable to build the catalog."
 msgstr "Impossible de générer le catalogue."
 
-#: src/apps/catalogs/views.py:422 src/apps/runs/error_messages.py:15
-msgid ""
-"The project's data source configuration is invalid. Contact your "
-"administrator."
-msgstr ""
-"La configuration de la source de données du projet est invalide. Contactez "
-"votre administrateur."
+#: src/apps/catalogs/views.py:462 src/apps/runs/error_messages.py:15
+msgid "The project's data source configuration is invalid. Contact your administrator."
+msgstr "La configuration de la source de données du projet est invalide. Contactez votre administrateur."
 
-#: src/apps/catalogs/views.py:436
+#: src/apps/catalogs/views.py:476
 msgid "Unable to regenerate the catalog."
 msgstr "Impossible de régénérer le catalogue."
 
@@ -141,7 +140,7 @@ msgstr "Validation du résultat"
 msgid "Answer generation"
 msgstr "Génération de la réponse"
 
-#: src/apps/conversations/views.py:298 templates/conversations/detail.html:404
+#: src/apps/conversations/views.py:305 templates/conversations/detail.html:404
 msgid "Project is not ready."
 msgstr "Le projet n’est pas prêt."
 
@@ -173,31 +172,21 @@ msgstr "Non testée"
 msgid "Connected"
 msgstr "Connectée"
 
-#: src/apps/data_sources/views.py:89
+#: src/apps/data_sources/views.py:147 src/apps/projects/views.py:153
 msgid "The selected demo dataset is temporarily unavailable."
 msgstr "Le jeu de données de démonstration sélectionné est temporairement indisponible."
 
 #: src/apps/runs/error_messages.py:21
-msgid ""
-"Unable to connect to the project's data source. Check the connection and try "
-"again."
-msgstr ""
-"Impossible de se connecter à la source de données du projet. Vérifiez la "
-"connexion et réessayez."
+msgid "Unable to connect to the project's data source. Check the connection and try again."
+msgstr "Impossible de se connecter à la source de données du projet. Vérifiez la connexion et réessayez."
 
 #: src/apps/runs/error_messages.py:27
-msgid ""
-"The database user no longer has the required permissions. Check the data "
-"source permissions."
-msgstr ""
-"L’utilisateur de la base de données ne dispose plus des autorisations "
-"requises. Vérifiez les autorisations de la source de données."
+msgid "The database user no longer has the required permissions. Check the data source permissions."
+msgstr "L’utilisateur de la base de données ne dispose plus des autorisations requises. Vérifiez les autorisations de la source de données."
 
 #: src/apps/runs/error_messages.py:32
 msgid "The query took too long to execute. Try a more specific question."
-msgstr ""
-"La requête a pris trop de temps à s’exécuter. Essayez de poser une question "
-"plus précise."
+msgstr "La requête a pris trop de temps à s’exécuter. Essayez de poser une question plus précise."
 
 #: src/apps/runs/error_messages.py:34
 msgid "Unable to process your question. Please try again."
@@ -224,105 +213,93 @@ msgid "Abandoned"
 msgstr "Abandonné"
 
 #: templates/authentication/access_request_success.html:10
-#: templates/authentication/access_request_success.html:34
+#: templates/authentication/access_request_success.html:36
 msgid "Request received"
 msgstr "Demande reçue"
 
-#: templates/authentication/access_request_success.html:38
-msgid ""
-"Your access request has been submitted successfully. It will be reviewed "
-"before an invitation is issued."
-msgstr ""
-"Votre demande d'accès a bien été envoyée. Elle sera examinée avant l'envoi "
-"d'une invitation."
+#: templates/authentication/access_request_success.html:40
+msgid "Your access request has been submitted successfully. It will be reviewed before an invitation is issued."
+msgstr "Votre demande d'accès a bien été envoyée. Elle sera examinée avant l'envoi d'une invitation."
 
-#: templates/authentication/access_request_success.html:49
+#: templates/authentication/access_request_success.html:51
 msgid "Back to home"
 msgstr "Retour à l'accueil"
 
 #: templates/authentication/register.html:7
-#: templates/authentication/register.html:28
+#: templates/authentication/register.html:29
 msgid "Create your account"
 msgstr "Créez votre compte"
 
-#: templates/authentication/register.html:30
+#: templates/authentication/register.html:31
 msgid "Choose a username and password to activate your invitation."
-msgstr ""
-"Choisissez un nom d'utilisateur et un mot de passe pour activer votre "
-"invitation."
+msgstr "Choisissez un nom d'utilisateur et un mot de passe pour activer votre invitation."
 
-#: templates/authentication/register.html:56
+#: templates/authentication/register.html:57
 msgid "Requirements and guidance"
 msgstr "Conditions et recommandations"
 
-#: templates/authentication/register.html:75
+#: templates/authentication/register.html:76
 msgid "Create account"
 msgstr "Créer un compte"
 
 #: templates/authentication/request_access.html:10
-#: templates/authentication/request_access.html:34
+#: templates/authentication/request_access.html:36
 msgid "Request access"
 msgstr "Demandez un accès"
 
-#: templates/authentication/request_access.html:38
-msgid ""
-"Tell us a little about yourself and why you would like to try AskMyData. "
-"Requests are reviewed before an invitation is issued."
-msgstr ""
-"Présentez-vous brièvement et expliquez pourquoi vous souhaitez essayer "
-"AskMyData. Chaque demande est examinée avant l'envoi d'une invitation."
+#: templates/authentication/request_access.html:40
+msgid "Tell us a little about yourself and why you would like to try AskMyData. Requests are reviewed before an invitation is issued."
+msgstr "Présentez-vous brièvement et expliquez pourquoi vous souhaitez essayer AskMyData. Chaque demande est examinée avant l'envoi d'une invitation."
 
-#: templates/authentication/request_access.html:49
+#: templates/authentication/request_access.html:51
 msgid "What can you do in the demo?"
 msgstr "Que pouvez-vous faire dans la démo ?"
 
-#: templates/authentication/request_access.html:52
+#: templates/authentication/request_access.html:54
 msgid "Explore AskMyData using preconfigured datasets."
 msgstr "Découvrez AskMyData à partir de jeux de données préconfigurés."
 
-#: templates/authentication/request_access.html:58
+#: templates/authentication/request_access.html:60
 msgid "Create a project using a preconfigured data source."
 msgstr "Créez un projet à partir d'une source de données préconfigurée."
 
-#: templates/authentication/request_access.html:59
+#: templates/authentication/request_access.html:61
 msgid "Choose which tables to explore."
 msgstr "Choisissez les tables à explorer."
 
-#: templates/authentication/request_access.html:60
+#: templates/authentication/request_access.html:62
 msgid "Ask questions in natural language and explore the results."
 msgstr "Posez des questions en langage naturel et explorez les résultats."
 
-#: templates/authentication/request_access.html:61
+#: templates/authentication/request_access.html:63
 msgid "View generated SQL in Developer Mode."
 msgstr "Consultez le SQL généré en mode développeur."
 
-#: templates/authentication/request_access.html:62
+#: templates/authentication/request_access.html:64
 msgid "Review your conversation history."
 msgstr "Consultez votre historique de conversations."
 
-#: templates/authentication/request_access.html:67
+#: templates/authentication/request_access.html:69
 msgid "Demo limitations"
 msgstr "Limites de la démo"
 
-#: templates/authentication/request_access.html:70
+#: templates/authentication/request_access.html:72
 msgid "Access is granted by invitation."
 msgstr "L'accès se fait uniquement sur invitation."
 
-#: templates/authentication/request_access.html:71
+#: templates/authentication/request_access.html:73
 msgid "Only preconfigured data sources are available."
 msgstr "Seules les sources de données préconfigurées sont disponibles."
 
-#: templates/authentication/request_access.html:72
+#: templates/authentication/request_access.html:74
 msgid "Queries are restricted to read-only operations."
 msgstr "Les requêtes sont limitées aux opérations en lecture seule."
 
-#: templates/authentication/request_access.html:73
+#: templates/authentication/request_access.html:75
 msgid "Usage limits apply to keep the demo available to everyone."
-msgstr ""
-"Des limites d'utilisation sont appliquées afin de préserver l'accès à la "
-"démo pour tous."
+msgstr "Des limites d'utilisation sont appliquées afin de préserver l'accès à la démo pour tous."
 
-#: templates/authentication/request_access.html:132
+#: templates/authentication/request_access.html:134
 msgid "Submit request"
 msgstr "Envoyer ma demande"
 
@@ -332,11 +309,10 @@ msgid "User preferences"
 msgstr "Préférences utilisateur"
 
 #: templates/authentication/user_preferences.html:20
-#: templates/projects/project_update.html:17
 msgid "General"
 msgstr "Général"
 
-#: templates/authentication/user_preferences.html:39 templates/landing.html:60
+#: templates/authentication/user_preferences.html:39 templates/landing.html:62
 msgid "Language"
 msgstr "Langue"
 
@@ -353,27 +329,23 @@ msgid "Show technical details for AskMyData responses"
 msgstr "Afficher les détails techniques des réponses AskMyData"
 
 #: templates/authentication/user_preferences.html:89
-msgid ""
-"Display generated SQL, execution metrics, and pipeline details alongside "
-"responses."
-msgstr ""
-"Afficher le SQL généré, les métriques d’exécution et les détails du pipeline "
-"avec les réponses."
+msgid "Display generated SQL, execution metrics, and pipeline details alongside responses."
+msgstr "Afficher le SQL généré, les métriques d’exécution et les détails du pipeline avec les réponses."
 
 #: templates/authentication/user_preferences.html:99
-#: templates/projects/project_update.html:81
+#: templates/projects/project_update.html:99
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
-#: templates/base.html:28
+#: templates/base.html:30
 msgid "Menu"
 msgstr "Menu"
 
-#: templates/base.html:33
+#: templates/base.html:35
 msgid "Close navigation"
 msgstr "Fermer la navigation"
 
-#: templates/base.html:61
+#: templates/base.html:63
 msgid "Open navigation"
 msgstr "Ouvrir la navigation"
 
@@ -382,11 +354,10 @@ msgid "Confirm project"
 msgstr "Confirmer le projet"
 
 #: templates/catalogs/confirmation.html:9
-#: templates/catalogs/confirmation.html:169 templates/catalogs/scope.html:9
-#: templates/data_sources/configure.html:9
-#: templates/projects/project_create.html:4
-#: templates/projects/project_create.html:9
+#: templates/catalogs/confirmation.html:147 templates/catalogs/scope.html:9
 #: templates/projects/project_list.html:29
+#: templates/projects/project_setup.html:4
+#: templates/projects/project_setup.html:10
 msgid "Create project"
 msgstr "Créer un projet"
 
@@ -394,144 +365,119 @@ msgstr "Créer un projet"
 msgid "Review your project configuration before creating the catalog."
 msgstr "Vérifiez la configuration de votre projet avant de créer le catalogue."
 
-#: templates/catalogs/confirmation.html:17 templates/catalogs/scope.html:17
-#: templates/data_sources/configure.html:17
-#: templates/projects/project_create.html:17
-msgid "Project creation progress"
-msgstr "Progression de la création du projet"
-
-#: templates/catalogs/confirmation.html:21 templates/catalogs/scope.html:21
-#: templates/data_sources/configure.html:21
-#: templates/projects/project_create.html:21
-#: templates/projects/project_create.html:50
-msgid "Project info"
-msgstr "Informations du projet"
-
-#: templates/catalogs/confirmation.html:28
-#: templates/catalogs/confirmation.html:88 templates/catalogs/scope.html:28
-#: templates/data_sources/configure.html:28
-#: templates/data_sources/configure.html:50
-#: templates/data_sources/overview.html:33 templates/landing.html:460
-#: templates/projects/project_create.html:28
-msgid "Data source"
-msgstr "Source de données"
-
-#: templates/catalogs/confirmation.html:35 templates/catalogs/scope.html:35
-#: templates/catalogs/scope.html:50 templates/data_sources/configure.html:35
-#: templates/projects/project_create.html:35
-msgid "Data selection"
-msgstr "Sélection des données"
-
-#: templates/catalogs/confirmation.html:42
-#: templates/catalogs/confirmation.html:50 templates/catalogs/scope.html:42
-#: templates/data_sources/configure.html:42
-#: templates/projects/project_create.html:42
+#: templates/catalogs/confirmation.html:22
+#: templates/components/project_setup_stepper.html:35
 msgid "Confirmation"
 msgstr "Confirmation"
 
-#: templates/catalogs/confirmation.html:52
+#: templates/catalogs/confirmation.html:24
 msgid "Review the project configuration before creating the catalog."
 msgstr "Vérifiez la configuration du projet avant de créer le catalogue."
 
-#: templates/catalogs/confirmation.html:68
+#: templates/catalogs/confirmation.html:40
 msgid "Project"
 msgstr "Projet"
 
-#: templates/catalogs/confirmation.html:73
+#: templates/catalogs/confirmation.html:45
 msgid "Name"
 msgstr "Nom"
 
-#: templates/catalogs/confirmation.html:79
-#: templates/projects/project_create.html:88
-#: templates/projects/project_update.html:60
+#: templates/catalogs/confirmation.html:51
+#: templates/components/project_info_fields.html:26
+#: templates/projects/project_update.html:62
 msgid "Description"
 msgstr "Description"
 
-#: templates/catalogs/confirmation.html:93
+#: templates/catalogs/confirmation.html:57 templates/catalogs/detail.html:104
+#: templates/catalogs/scope.html:55
+#: templates/components/business_context_readonly.html:5
+msgid "Business context"
+msgstr "Contexte métier"
+
+#: templates/catalogs/confirmation.html:66
+#: templates/data_sources/overview.html:33 templates/landing.html:462
+#: templates/projects/project_setup.html:29
+msgid "Data source"
+msgstr "Source de données"
+
+#: templates/catalogs/confirmation.html:71
 #: templates/data_sources/schema.html:92
 msgid "Type"
 msgstr "Type"
 
-#: templates/catalogs/confirmation.html:98
-#: templates/data_sources/configure.html:112
-#: templates/data_sources/configure.html:138
+#: templates/catalogs/confirmation.html:76
+#: templates/components/data_source_fields.html:36
+#: templates/components/data_source_fields.html:62
 #: templates/data_sources/overview.html:77
 msgid "Host"
 msgstr "Hôte"
 
-#: templates/catalogs/confirmation.html:109
-#: templates/data_sources/configure.html:122
-#: templates/data_sources/configure.html:180
+#: templates/catalogs/confirmation.html:87
+#: templates/components/data_source_fields.html:46
+#: templates/components/data_source_fields.html:104
 #: templates/data_sources/overview.html:88
 msgid "Database"
 msgstr "Base de données"
 
-#: templates/catalogs/confirmation.html:112
-#: templates/data_sources/configure.html:82
+#: templates/catalogs/confirmation.html:90
+#: templates/components/data_source_fields.html:6
 #: templates/data_sources/overview.html:91
 msgid "Demo dataset"
 msgstr "Jeu de données de démonstration"
 
-#: templates/catalogs/confirmation.html:123
+#: templates/catalogs/confirmation.html:101
 #: templates/data_sources/overview.html:99
 msgid "Selected tables"
 msgstr "Tables sélectionnées"
 
-#: templates/catalogs/confirmation.html:127
+#: templates/catalogs/confirmation.html:105
 #, python-format
 msgid ""
 "\n"
-"                            %(selected_count)s table selected out of "
-"%(available_count)s available\n"
+"                            %(selected_count)s table selected out of %(available_count)s available\n"
 "                        "
 msgid_plural ""
 "\n"
-"                            %(selected_count)s tables selected out of "
-"%(available_count)s available\n"
+"                            %(selected_count)s tables selected out of %(available_count)s available\n"
 "                        "
 msgstr[0] ""
 "\n"
-"                            %(selected_count)s table sélectionnée sur "
-"%(available_count)s disponibles\n"
+"                            %(selected_count)s table sélectionnée sur %(available_count)s disponibles\n"
 "                        "
 msgstr[1] ""
 "\n"
-"                            %(selected_count)s tables sélectionnées sur "
-"%(available_count)s disponibles\n"
+"                            %(selected_count)s tables sélectionnées sur %(available_count)s disponibles\n"
 "                        "
 
-#: templates/catalogs/confirmation.html:141
+#: templates/catalogs/confirmation.html:119
 msgid "No tables selected."
 msgstr "Aucune table sélectionnée."
 
-#: templates/catalogs/confirmation.html:154 templates/catalogs/scope.html:81
-#: templates/catalogs/scope.html:161 templates/data_sources/configure.html:239
+#: templates/catalogs/confirmation.html:132 templates/catalogs/scope.html:45
+#: templates/catalogs/scope.html:152
 msgid "Back"
 msgstr "Retour"
 
-#: templates/catalogs/confirmation.html:182
+#: templates/catalogs/confirmation.html:160
 msgid "Creating project"
 msgstr "Création du projet"
 
-#: templates/catalogs/confirmation.html:185
+#: templates/catalogs/confirmation.html:163
 msgid "Generating your Knowledge Catalog. This may take a moment."
-msgstr ""
-"Génération de votre catalogue sémantique. Cette opération peut prendre "
-"quelques instants."
+msgstr "Génération de votre catalogue sémantique. Cette opération peut prendre quelques instants."
 
-#: templates/catalogs/detail.html:4 templates/catalogs/detail.html:8
+#: templates/catalogs/detail.html:4 templates/catalogs/detail.html:9
 #: templates/components/sidebar.html:140
 msgid "Catalog"
 msgstr "Catalogue"
 
-#: templates/catalogs/detail.html:14
-msgid "Knowledge catalog"
-msgstr "Catalogue sémantique"
-
-#: templates/catalogs/detail.html:16
+#: templates/catalogs/detail.html:11
 msgid "Semantic information used by AskMyData to understand your data"
-msgstr ""
-"Informations sémantiques utilisées par AskMyData pour comprendre vos données"
+msgstr "Informations sémantiques utilisées par AskMyData pour comprendre vos données"
+
+#: templates/catalogs/detail.html:18
+msgid "Catalog status"
+msgstr "État du catalogue"
 
 #: templates/catalogs/detail.html:50
 msgid "Last generated"
@@ -551,72 +497,74 @@ msgstr "Régénération du catalogue"
 
 #: templates/catalogs/detail.html:91
 msgid "Updating your Knowledge Catalog. This may take a moment."
-msgstr ""
-"Mise à jour de votre catalogue sémantique. Cette opération peut prendre "
-"quelques instants."
+msgstr "Mise à jour de votre catalogue sémantique. Cette opération peut prendre quelques instants."
 
-#: templates/catalogs/detail.html:101
+#: templates/catalogs/detail.html:106
+msgid "Business context used by the current knowledge catalog."
+msgstr "Contexte métier utilisé par le catalogue sémantique actuel."
+
+#: templates/catalogs/detail.html:115
 msgid "Catalog coverage"
 msgstr "Couverture du catalogue"
 
-#: templates/catalogs/detail.html:105 templates/catalogs/detail.html:124
+#: templates/catalogs/detail.html:119 templates/catalogs/detail.html:142
 #: templates/data_sources/schema.html:41
 msgid "Tables"
 msgstr "Tables"
 
-#: templates/catalogs/detail.html:110 templates/data_sources/schema.html:86
+#: templates/catalogs/detail.html:124 templates/data_sources/schema.html:86
 msgid "Columns"
 msgstr "Colonnes"
 
-#: templates/catalogs/detail.html:115 templates/catalogs/detail.html:171
+#: templates/catalogs/detail.html:129 templates/catalogs/detail.html:189
 msgid "Business synonyms"
 msgstr "Synonymes métier"
 
-#: templates/catalogs/detail.html:157
+#: templates/catalogs/detail.html:136
+msgid "Catalog explorer"
+msgstr "Explorateur du catalogue"
+
+#: templates/catalogs/detail.html:175
 msgid "Business description"
 msgstr "Description métier"
 
-#: templates/catalogs/detail.html:165
+#: templates/catalogs/detail.html:183
 msgid "No business description available."
 msgstr "Aucune description métier disponible."
 
-#: templates/catalogs/detail.html:183
+#: templates/catalogs/detail.html:201
 msgid "No business synonyms available."
 msgstr "Aucun synonyme métier disponible."
 
-#: templates/catalogs/detail.html:194
+#: templates/catalogs/detail.html:212
 msgid "Catalog is being generated"
 msgstr "Le catalogue est en cours de génération"
 
-#: templates/catalogs/detail.html:196
+#: templates/catalogs/detail.html:214
 msgid "Semantic information will be available when generation is complete."
-msgstr ""
-"Les informations sémantiques seront disponibles une fois la génération "
-"terminée."
+msgstr "Les informations sémantiques seront disponibles une fois la génération terminée."
 
-#: templates/catalogs/detail.html:200
+#: templates/catalogs/detail.html:218
 msgid "Catalog generation failed"
 msgstr "Échec de la génération du catalogue"
 
-#: templates/catalogs/detail.html:202
+#: templates/catalogs/detail.html:220
 msgid "The knowledge catalog could not be generated."
 msgstr "Le catalogue sémantique n’a pas pu être généré."
 
-#: templates/catalogs/detail.html:206
+#: templates/catalogs/detail.html:224
 msgid "Catalog needs to be regenerated"
 msgstr "Le catalogue doit être régénéré"
 
-#: templates/catalogs/detail.html:208
-msgid ""
-"The current catalog is no longer synchronized with the project configuration."
-msgstr ""
-"Le catalogue actuel n’est plus synchronisé avec la configuration du projet."
+#: templates/catalogs/detail.html:226
+msgid "The current catalog is no longer synchronized with the project configuration."
+msgstr "Le catalogue actuel n’est plus synchronisé avec la configuration du projet."
 
-#: templates/catalogs/detail.html:212
+#: templates/catalogs/detail.html:230
 msgid "Catalog not available"
 msgstr "Catalogue indisponible"
 
-#: templates/catalogs/detail.html:214
+#: templates/catalogs/detail.html:232
 msgid "The knowledge catalog has not been generated yet."
 msgstr "Le catalogue sémantique n’a pas encore été généré."
 
@@ -628,44 +576,109 @@ msgstr "Sélectionner les tables"
 msgid "Choose the data you want AskMyData to explore."
 msgstr "Choisissez les données que vous souhaitez explorer avec AskMyData."
 
-#: templates/catalogs/scope.html:52
-msgid "Select the PostgreSQL tables that should be included in this project."
-msgstr "Sélectionnez les tables PostgreSQL à inclure dans ce projet."
-
-#: templates/catalogs/scope.html:73
+#: templates/catalogs/scope.html:37
 msgid "Configure a data source before selecting tables."
 msgstr "Configurez une source de données avant de sélectionner les tables."
 
-#: templates/catalogs/scope.html:92
+#: templates/catalogs/scope.html:71
+msgid "Data selection"
+msgstr "Sélection des données"
+
+#: templates/catalogs/scope.html:74
+msgid "Select the PostgreSQL tables that should be included in this project."
+msgstr "Sélectionnez les tables PostgreSQL à inclure dans ce projet."
+
+#: templates/catalogs/scope.html:83
 msgid "table selected"
 msgstr "table sélectionnée"
 
-#: templates/catalogs/scope.html:93
+#: templates/catalogs/scope.html:84
 msgid "tables selected"
 msgstr "tables sélectionnées"
 
-#: templates/catalogs/scope.html:100 templates/catalogs/scope.html:103
+#: templates/catalogs/scope.html:91 templates/catalogs/scope.html:94
 msgid "Select all"
 msgstr "Tout sélectionner"
 
-#: templates/catalogs/scope.html:101
+#: templates/catalogs/scope.html:92
 msgid "Deselect all"
 msgstr "Tout désélectionner"
 
-#: templates/catalogs/scope.html:146
+#: templates/catalogs/scope.html:137
 msgid "No tables found"
 msgstr "Aucune table trouvée"
 
-#: templates/catalogs/scope.html:149
+#: templates/catalogs/scope.html:140
 msgid "No PostgreSQL tables are available for selection."
 msgstr "Aucune table PostgreSQL n’est disponible pour la sélection."
 
-#: templates/catalogs/scope.html:169 templates/projects/project_create.html:109
-#: templates/projects/project_list.html:111
+#: templates/catalogs/scope.html:160 templates/projects/project_list.html:111
 msgid "Continue"
 msgstr "Continuer"
 
-#: templates/components/sidebar.html:15 templates/landing.html:35
+#: templates/components/business_context_field.html:9
+msgid "Business context (optional)"
+msgstr "Contexte métier (facultatif)"
+
+#: templates/components/business_context_field.html:19
+msgid "Describe the business domain, terminology, units, and specific characteristics of your data."
+msgstr "Décrivez le domaine métier, la terminologie, les unités et les caractéristiques spécifiques de vos données."
+
+#: templates/components/business_context_field.html:26
+msgid "Provide additional information to help the AI understand your data and generate more relevant queries."
+msgstr "Fournissez des informations complémentaires pour aider l'IA à comprendre vos données et à générer des requêtes plus pertinentes."
+
+#: templates/components/business_context_field.html:30
+msgid "Maximum 2,000 characters."
+msgstr "2 000 caractères maximum."
+
+#: templates/components/business_context_field.html:35
+msgid "Changes to the business context will take effect after the knowledge catalog is regenerated."
+msgstr "Les modifications du contexte métier prendront effet après la régénération du catalogue sémantique."
+
+#: templates/components/business_context_readonly.html:18
+msgid "The business context is predefined for this demo dataset and cannot be modified."
+msgstr "Le contexte métier est prédéfini pour ce jeu de données de démonstration et ne peut pas être modifié."
+
+#: templates/components/data_source_fields.html:32
+msgid "The connection details below are illustrative and cannot be modified."
+msgstr "Les informations de connexion ci-dessous sont fournies à titre indicatif et ne peuvent pas être modifiées."
+
+#: templates/components/data_source_fields.html:41
+#: templates/components/data_source_fields.html:82
+msgid "Port"
+msgstr "Port"
+
+#: templates/components/data_source_fields.html:51
+#: templates/components/data_source_fields.html:124
+#: templates/registration/login.html:60
+msgid "Username"
+msgstr "Nom d’utilisateur"
+
+#: templates/components/data_source_fields.html:56
+#: templates/components/data_source_fields.html:144
+#: templates/registration/login.html:85
+msgid "Password"
+msgstr "Mot de passe"
+
+#: templates/components/project_info_fields.html:5
+#: templates/projects/project_update.html:37
+msgid "Project name"
+msgstr "Nom du projet"
+
+#: templates/components/project_setup_stepper.html:3
+msgid "Project creation progress"
+msgstr "Progression de la création du projet"
+
+#: templates/components/project_setup_stepper.html:11
+msgid "Project setup"
+msgstr "Configuration du projet"
+
+#: templates/components/project_setup_stepper.html:23
+msgid "Catalog setup"
+msgstr "Configuration du catalogue"
+
+#: templates/components/sidebar.html:15 templates/landing.html:37
 msgid "Main navigation"
 msgstr "Navigation principale"
 
@@ -868,52 +881,6 @@ msgstr "Démarrer une conversation"
 msgid "Ask questions about your data using natural language."
 msgstr "Posez des questions sur vos données en langage naturel."
 
-#: templates/data_sources/configure.html:4
-msgid "Configure data source"
-msgstr "Configurer la source de données"
-
-#: templates/data_sources/configure.html:11
-msgid "Connect a PostgreSQL database to your project."
-msgstr "Connectez une base de données PostgreSQL à votre projet."
-
-#: templates/data_sources/configure.html:53
-msgid "Select a demo dataset. Connection settings are managed by AskMyData."
-msgstr ""
-"Sélectionnez un jeu de données de démonstration. Les paramètres de connexion "
-"sont gérés par AskMyData."
-
-#: templates/data_sources/configure.html:55
-msgid "Enter the connection details for your PostgreSQL database."
-msgstr ""
-"Saisissez les informations de connexion à votre base de données PostgreSQL."
-
-#: templates/data_sources/configure.html:108
-msgid "The connection details below are illustrative and cannot be modified."
-msgstr ""
-"Les informations de connexion ci-dessous sont fournies à titre indicatif et "
-"ne peuvent pas être modifiées."
-
-#: templates/data_sources/configure.html:117
-#: templates/data_sources/configure.html:158
-msgid "Port"
-msgstr "Port"
-
-#: templates/data_sources/configure.html:127
-#: templates/data_sources/configure.html:200
-#: templates/registration/login.html:58
-msgid "Username"
-msgstr "Nom d’utilisateur"
-
-#: templates/data_sources/configure.html:132
-#: templates/data_sources/configure.html:220
-#: templates/registration/login.html:83
-msgid "Password"
-msgstr "Mot de passe"
-
-#: templates/data_sources/configure.html:243
-msgid "Test and continue"
-msgstr "Tester et continuer"
-
 #: templates/data_sources/overview.html:13
 #: templates/data_sources/schema.html:13
 msgid "Data navigation"
@@ -979,281 +946,200 @@ msgstr "Schéma indisponible"
 
 #: templates/data_sources/schema.html:176
 msgid "The database schema will be available when the catalog is ready."
-msgstr ""
-"Le schéma de la base de données sera disponible lorsque le catalogue sera "
-"prêt."
+msgstr "Le schéma de la base de données sera disponible lorsque le catalogue sera prêt."
 
 #: templates/landing.html:13
-msgid ""
-"Ask questions in natural language and get answers from your data with a "
-"controlled, read-only query pipeline."
-msgstr ""
-"Posez des questions en langage naturel et obtenez des réponses à partir de "
-"vos données grâce à un pipeline de requêtes contrôlé et en lecture seule."
+msgid "Ask questions in natural language and get answers from your data with a controlled, read-only query pipeline."
+msgstr "Posez des questions en langage naturel et obtenez des réponses à partir de vos données grâce à un pipeline de requêtes contrôlé et en lecture seule."
 
-#: templates/landing.html:25 templates/landing.html:527
+#: templates/landing.html:27 templates/landing.html:529
 msgid "AskMyData home"
 msgstr "Accueil AskMyData"
 
-#: templates/landing.html:38 templates/landing.html:129
+#: templates/landing.html:40 templates/landing.html:131
 msgid "How it works"
 msgstr "Comment ça marche"
 
-#: templates/landing.html:42
+#: templates/landing.html:44
 msgid "Safety"
 msgstr "Sécurité"
 
-#: templates/landing.html:46
+#: templates/landing.html:48
 msgid "Technology"
 msgstr "Technologie"
 
-#: templates/landing.html:75 templates/landing.html:109
+#: templates/landing.html:77 templates/landing.html:111
 msgid "Sign in"
 msgstr "Se connecter"
 
-#: templates/landing.html:86
+#: templates/landing.html:88
 msgid "Natural language data exploration"
 msgstr "Exploration de données en langage naturel"
 
-#: templates/landing.html:90
+#: templates/landing.html:92
 msgid "Ask questions. Get answers from your data."
 msgstr "Posez des questions. Obtenez des réponses à partir de vos données."
 
-#: templates/landing.html:94
-msgid ""
-"Connect your data, define what AskMyData can access, and explore it using "
-"natural language."
-msgstr ""
-"Connectez vos données, définissez ce à quoi AskMyData peut accéder et "
-"explorez-les en langage naturel."
+#: templates/landing.html:96
+msgid "Connect your data, define what AskMyData can access, and explore it using natural language."
+msgstr "Connectez vos données, définissez ce à quoi AskMyData peut accéder et explorez-les en langage naturel."
 
-#: templates/landing.html:105 templates/landing.html:515
+#: templates/landing.html:107 templates/landing.html:517
 msgid "Try the demo"
 msgstr "Essayer la démo"
 
-#: templates/landing.html:118
-msgid ""
-"AskMyData conversation showing rental revenue analysis and a contextual "
-"follow-up question"
-msgstr ""
-"Conversation AskMyData présentant une analyse des revenus locatifs et une "
-"question de suivi contextuelle"
+#: templates/landing.html:120
+msgid "AskMyData conversation showing rental revenue analysis and a contextual follow-up question"
+msgstr "Conversation AskMyData présentant une analyse des revenus locatifs et une question de suivi contextuelle"
 
-#: templates/landing.html:132
+#: templates/landing.html:134
 msgid "From your data to an answer"
 msgstr "De vos données à une réponse"
 
-#: templates/landing.html:136
-msgid ""
-"AskMyData turns natural language questions into a controlled query workflow."
-msgstr ""
-"AskMyData transforme vos questions en langage naturel en un processus de "
-"requête contrôlé."
+#: templates/landing.html:138
+msgid "AskMyData turns natural language questions into a controlled query workflow."
+msgstr "AskMyData transforme vos questions en langage naturel en un processus de requête contrôlé."
 
-#: templates/landing.html:164
+#: templates/landing.html:166
 msgid "Connect your data"
 msgstr "Connectez vos données"
 
-#: templates/landing.html:167
+#: templates/landing.html:169
 msgid "Connect a supported data source to your project."
 msgstr "Connectez une source de données prise en charge à votre projet."
 
-#: templates/landing.html:192
+#: templates/landing.html:194
 msgid "Define the scope"
 msgstr "Définissez le périmètre"
 
-#: templates/landing.html:195
+#: templates/landing.html:197
 msgid "Choose the tables AskMyData is allowed to use for exploration."
-msgstr ""
-"Choisissez les tables qu'AskMyData est autorisé à utiliser pour "
-"l'exploration."
+msgstr "Choisissez les tables qu'AskMyData est autorisé à utiliser pour l'exploration."
 
-#: templates/landing.html:219
+#: templates/landing.html:221
 msgid "Ask questions"
 msgstr "Posez vos questions"
 
-#: templates/landing.html:222
+#: templates/landing.html:224
 msgid "Explore your data using natural language instead of writing SQL."
 msgstr "Explorez vos données en langage naturel plutôt que d'écrire du SQL."
 
-#: templates/landing.html:247
+#: templates/landing.html:249
 msgid "Get answers"
 msgstr "Obtenez des réponses"
 
-#: templates/landing.html:250
-msgid ""
-"AskMyData validates and executes read-only SQL before producing an answer."
-msgstr ""
-"AskMyData valide et exécute des requêtes SQL en lecture seule avant de "
-"produire une réponse."
+#: templates/landing.html:252
+msgid "AskMyData validates and executes read-only SQL before producing an answer."
+msgstr "AskMyData valide et exécute des requêtes SQL en lecture seule avant de produire une réponse."
 
-#: templates/landing.html:261 templates/landing.html:395
-#: templates/landing.html:436 templates/landing.html:491
+#: templates/landing.html:263 templates/landing.html:397
+#: templates/landing.html:438 templates/landing.html:493
 msgid "Back to top"
 msgstr "Retour en haut"
 
-#: templates/landing.html:268
+#: templates/landing.html:270
 msgid "Controlled by design"
 msgstr "Contrôlé par conception"
 
-#: templates/landing.html:271
+#: templates/landing.html:273
 msgid "Built for controlled data exploration"
 msgstr "Conçu pour une exploration contrôlée des données"
 
-#: templates/landing.html:275
-msgid ""
-"AskMyData keeps the query pipeline constrained from question to execution."
-msgstr ""
-"AskMyData maintient le pipeline de requêtes sous contrôle, de la question "
-"jusqu'à l'exécution."
+#: templates/landing.html:277
+msgid "AskMyData keeps the query pipeline constrained from question to execution."
+msgstr "AskMyData maintient le pipeline de requêtes sous contrôle, de la question jusqu'à l'exécution."
 
-#: templates/landing.html:299
+#: templates/landing.html:301
 msgid "Read-only by design"
 msgstr "Lecture seule par conception"
 
-#: templates/landing.html:301
-msgid ""
-"Queries are restricted to read-only operations. AskMyData cannot modify the "
-"connected data."
-msgstr ""
-"Les requêtes sont limitées aux opérations en lecture seule. AskMyData ne "
-"peut pas modifier les données connectées."
+#: templates/landing.html:303
+msgid "Queries are restricted to read-only operations. AskMyData cannot modify the connected data."
+msgstr "Les requêtes sont limitées aux opérations en lecture seule. AskMyData ne peut pas modifier les données connectées."
 
-#: templates/landing.html:327
+#: templates/landing.html:329
 msgid "Controlled data scope"
 msgstr "Périmètre de données contrôlé"
 
-#: templates/landing.html:329
-msgid ""
-"You choose which tables belong to the Catalog Scope. Generated queries are "
-"restricted to that scope."
-msgstr ""
-"Vous choisissez les tables incluses dans le Catalog Scope. Les requêtes "
-"générées sont limitées à ce périmètre."
+#: templates/landing.html:331
+msgid "You choose which tables belong to the Catalog Scope. Generated queries are restricted to that scope."
+msgstr "Vous choisissez les tables incluses dans le Catalog Scope. Les requêtes générées sont limitées à ce périmètre."
 
-#: templates/landing.html:355
+#: templates/landing.html:357
 msgid "SQL validation before execution"
 msgstr "Validation du SQL avant exécution"
 
-#: templates/landing.html:357
+#: templates/landing.html:359
 msgid "Generated SQL is validated before it can reach the database."
-msgstr ""
-"Le SQL généré est validé avant de pouvoir atteindre la base de données."
+msgstr "Le SQL généré est validé avant de pouvoir atteindre la base de données."
 
-#: templates/landing.html:382
+#: templates/landing.html:384
 msgid "Clarifies instead of guessing"
 msgstr "Demande des précisions plutôt que de supposer"
 
-#: templates/landing.html:384
-msgid ""
-"Ambiguous questions can trigger clarification, while questions outside the "
-"available data are rejected."
-msgstr ""
-"Les questions ambiguës peuvent déclencher une demande de clarification, "
-"tandis que celles qui dépassent les données disponibles sont rejetées."
+#: templates/landing.html:386
+msgid "Ambiguous questions can trigger clarification, while questions outside the available data are rejected."
+msgstr "Les questions ambiguës peuvent déclencher une demande de clarification, tandis que celles qui dépassent les données disponibles sont rejetées."
 
-#: templates/landing.html:402
+#: templates/landing.html:404
 msgid "Your data, your scope"
 msgstr "Vos données, votre périmètre"
 
-#: templates/landing.html:405
+#: templates/landing.html:407
 msgid "Decide what AskMyData can explore"
 msgstr "Décidez de ce qu'AskMyData peut explorer"
 
-#: templates/landing.html:409
-msgid ""
-"Select the tables that belong to your project's Catalog Scope. AskMyData "
-"uses that scope to build contextual knowledge and constrain generated "
-"queries."
-msgstr ""
-"Sélectionnez les tables appartenant au Catalog Scope de votre projet. "
-"AskMyData utilise ce périmètre pour construire les connaissances "
-"contextuelles et limiter les requêtes générées."
+#: templates/landing.html:411
+msgid "Select the tables that belong to your project's Catalog Scope. AskMyData uses that scope to build contextual knowledge and constrain generated queries."
+msgstr "Sélectionnez les tables appartenant au Catalog Scope de votre projet. AskMyData utilise ce périmètre pour construire les connaissances contextuelles et limiter les requêtes générées."
 
-#: templates/landing.html:417
-msgid ""
-"The result is a query environment grounded in the data you explicitly "
-"selected."
-msgstr ""
-"Vous obtenez ainsi un environnement de requête fondé sur les données que "
-"vous avez explicitement sélectionnées."
+#: templates/landing.html:419
+msgid "The result is a query environment grounded in the data you explicitly selected."
+msgstr "Vous obtenez ainsi un environnement de requête fondé sur les données que vous avez explicitement sélectionnées."
 
-#: templates/landing.html:428
-msgid ""
-"AskMyData project creation showing the selection of tables included in the "
-"project's data scope"
-msgstr ""
-"Création d'un projet AskMyData montrant la sélection des tables incluses "
-"dans le périmètre de données du projet"
+#: templates/landing.html:430
+msgid "AskMyData project creation showing the selection of tables included in the project's data scope"
+msgstr "Création d'un projet AskMyData montrant la sélection des tables incluses dans le périmètre de données du projet"
 
-#: templates/landing.html:443
+#: templates/landing.html:445
 msgid "Current technology"
 msgstr "Technologies actuelles"
 
-#: templates/landing.html:446
+#: templates/landing.html:448
 msgid "Built to evolve"
 msgstr "Conçu pour évoluer"
 
-#: templates/landing.html:450
-msgid ""
-"AskMyData currently uses PostgreSQL and OpenAI models, with extensible "
-"interfaces designed for additional integrations."
-msgstr ""
-"AskMyData utilise actuellement PostgreSQL et les modèles OpenAI, avec des "
-"interfaces extensibles conçues pour accueillir de nouvelles intégrations."
+#: templates/landing.html:452
+msgid "AskMyData currently uses PostgreSQL and OpenAI models, with extensible interfaces designed for additional integrations."
+msgstr "AskMyData utilise actuellement PostgreSQL et les modèles OpenAI, avec des interfaces extensibles conçues pour accueillir de nouvelles intégrations."
 
-#: templates/landing.html:466
+#: templates/landing.html:468
 msgid "Currently supported. Additional data source connectors are planned."
-msgstr ""
-"Actuellement pris en charge. D'autres connecteurs de sources de données sont "
-"prévus."
+msgstr "Actuellement pris en charge. D'autres connecteurs de sources de données sont prévus."
 
-#: templates/landing.html:475
+#: templates/landing.html:477
 msgid "AI model provider"
 msgstr "Fournisseur de modèles d'IA"
 
-#: templates/landing.html:481
+#: templates/landing.html:483
 msgid "Currently supported. Additional model providers are planned."
-msgstr ""
-"Actuellement pris en charge. D'autres fournisseurs de modèles sont prévus."
+msgstr "Actuellement pris en charge. D'autres fournisseurs de modèles sont prévus."
 
-#: templates/landing.html:497
+#: templates/landing.html:499
 msgid "Explore with AskMyData"
 msgstr "Explorez avec AskMyData"
 
-#: templates/landing.html:500
+#: templates/landing.html:502
 msgid "Ask your data, not your database."
 msgstr "Interrogez vos données, pas votre base de données."
 
-#: templates/landing.html:504
-msgid ""
-"Explore your project's data using natural language through a controlled, "
-"read-only query workflow."
-msgstr ""
-"Explorez les données de votre projet en langage naturel grâce à un processus "
-"de requête contrôlé et en lecture seule."
+#: templates/landing.html:506
+msgid "Explore your project's data using natural language through a controlled, read-only query workflow."
+msgstr "Explorez les données de votre projet en langage naturel grâce à un processus de requête contrôlé et en lecture seule."
 
-#: templates/landing.html:555
+#: templates/landing.html:557
 msgid "Contact"
 msgstr "Contact"
-
-#: templates/projects/project_create.html:11
-msgid "Set up a new project to explore your data with AskMyData."
-msgstr "Configurez un nouveau projet pour explorer vos données avec AskMyData."
-
-#: templates/projects/project_create.html:52
-msgid "Give your project a name and an optional description."
-msgstr ""
-"Donnez un nom à votre projet et ajoutez éventuellement une description."
-
-#: templates/projects/project_create.html:68
-#: templates/projects/project_update.html:35
-msgid "Project name"
-msgstr "Nom du projet"
-
-#: templates/projects/project_create.html:105
-msgid "Cancel"
-msgstr "Annuler"
 
 #: templates/projects/project_list.html:11
 msgid "Manage your data exploration projects."
@@ -1297,46 +1183,87 @@ msgid "No projects yet"
 msgstr "Aucun projet pour le moment"
 
 #: templates/projects/project_list.html:225
-msgid ""
-"Create your first project to connect a data source and start exploring your "
-"data."
-msgstr ""
-"Créez votre premier projet pour connecter une source de données et commencer "
-"à explorer vos données."
+msgid "Create your first project to connect a data source and start exploring your data."
+msgstr "Créez votre premier projet pour connecter une source de données et commencer à explorer vos données."
 
-#: templates/projects/project_update.html:91
+#: templates/projects/project_setup.html:13
+msgid "Set up a new project to explore your data with AskMyData."
+msgstr "Configurez un nouveau projet pour explorer vos données avec AskMyData."
+
+#: templates/projects/project_setup.html:33
+msgid "Select a demo dataset. Connection settings are managed by AskMyData."
+msgstr "Sélectionnez un jeu de données de démonstration. Les paramètres de connexion sont gérés par AskMyData."
+
+#: templates/projects/project_setup.html:35
+msgid "Enter the connection details for your PostgreSQL database."
+msgstr "Saisissez les informations de connexion à votre base de données PostgreSQL."
+
+#: templates/projects/project_setup.html:64
+msgid "Project info"
+msgstr "Informations du projet"
+
+#: templates/projects/project_setup.html:67
+msgid "Give your project a name and an optional description."
+msgstr "Donnez un nom à votre projet et ajoutez éventuellement une description."
+
+#: templates/projects/project_setup.html:82
+msgid "Cancel"
+msgstr "Annuler"
+
+#: templates/projects/project_setup.html:86
+msgid "Test and continue"
+msgstr "Tester et continuer"
+
+#: templates/projects/project_update.html:27
+msgid "General information"
+msgstr "Informations générales"
+
+#: templates/projects/project_update.html:84
+msgid "Catalog configuration"
+msgstr "Configuration du catalogue"
+
+#: templates/projects/project_update.html:108
 msgid "Danger zone"
 msgstr "Zone sensible"
 
-#: templates/projects/project_update.html:98
-#: templates/projects/project_update.html:126
+#: templates/projects/project_update.html:115
+#: templates/projects/project_update.html:143
 msgid "Restore project"
 msgstr "Restaurer le projet"
 
-#: templates/projects/project_update.html:100
+#: templates/projects/project_update.html:117
 msgid "Restore this project to make it active and editable again."
 msgstr "Restaurez ce projet pour le rendre de nouveau actif et modifiable."
 
-#: templates/projects/project_update.html:133
-#: templates/projects/project_update.html:159
+#: templates/projects/project_update.html:150
+#: templates/projects/project_update.html:176
 msgid "Archive project"
 msgstr "Archiver le projet"
 
-#: templates/projects/project_update.html:135
+#: templates/projects/project_update.html:152
 msgid "Archive this project and make it read-only."
 msgstr "Archivez ce projet pour le rendre accessible en lecture seule."
 
-#: templates/registration/login.html:10 templates/registration/login.html:109
+#: templates/registration/login.html:10 templates/registration/login.html:111
 msgid "Log in"
 msgstr "Se connecter"
 
-#: templates/registration/login.html:36
+#: templates/registration/login.html:38
 msgid "Welcome back"
 msgstr "Bon retour parmi nous"
 
-#: templates/registration/login.html:38
+#: templates/registration/login.html:40
 msgid "Sign in to continue to AskMyData."
 msgstr "Connectez-vous pour continuer sur AskMyData."
+
+#~ msgid "Knowledge catalog"
+#~ msgstr "Catalogue sémantique"
+
+#~ msgid "Configure data source"
+#~ msgstr "Configurer la source de données"
+
+#~ msgid "Connect a PostgreSQL database to your project."
+#~ msgstr "Connectez une base de données PostgreSQL à votre projet."
 
 #~ msgid "Public demo access is coming soon"
 #~ msgstr "L'accès à la démo publique sera bientôt disponible"

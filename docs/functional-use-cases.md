@@ -143,22 +143,16 @@ Create a new data exploration project connected to a PostgreSQL database and ini
 ### Main Success Scenario
 
 1. The user requests the creation of a new project.
-2. The user enters the project name and an optional description.
-3. The application validates the project information.
-4. The application creates the project in a draft state.
-5. The user selects PostgreSQL as the data source type.
-6. The user enters the database connection parameters.
-7. The application validates the connection.
-8. The application verifies that the configured account has the required read-only permissions.
-9. The application discovers the available schemas, tables and relationships.
-10. The application displays the discovered database structure.
-11. The user selects the schemas and tables that will be included in the project.
-12. The application stores the selected catalog scope.
-13. The application generates the Knowledge Catalog from the discovered metadata.
-14. The application automatically generates semantic descriptions and business synonyms.
-15. The application records the initial schema snapshot.
-16. The project status becomes **Ready**.
-17. The user is redirected to the project workspace.
+2. **Project setup:** the user configures the PostgreSQL data source and enters the project name and an optional description.
+3. The application validates the submitted information, database connection and read-only permissions.
+4. The application creates the project and stores the validated data source configuration.
+5. **Catalog setup:** the user selects the tables to include in the Catalog Scope and optionally provides business context.
+6. The application validates and stores the catalog configuration.
+7. **Confirmation:** the user reviews and confirms the project configuration.
+8. The application generates the Knowledge Catalog, including technical metadata, semantic descriptions and business synonyms.
+9. The application records the initial catalog snapshot.
+10. The project status becomes **Ready**.
+11. The user is redirected to the project workspace.
 
 ### Alternative Flows
 
@@ -206,12 +200,11 @@ Create a new data exploration project connected to a PostgreSQL database and ini
 
 #### Public demonstration data source
 
-1. In the public demonstration, the user selects a PostgreSQL data source from the predefined demonstration data sources.
-2. The application automatically populates the connection fields associated with the selected demonstration data source.
-3. The connection fields are displayed as read-only, while database credentials and other connection secrets remain exclusively server-side.
-4. Arbitrary external database connection parameters cannot be configured by the user.
-5. The application uses the server-side connection configuration associated with the selected demonstration data source.
-6. The application continues with connection validation, schema discovery and the standard project initialization workflow.
+1. The user selects a predefined demonstration dataset.
+2. Illustrative connection fields are displayed as disabled fields.
+3. Actual connection parameters and credentials are resolved exclusively server-side.
+4. The business context is predefined for the selected dataset and cannot be modified.
+5. The application continues with the standard project initialization workflow.
 
 ### Success Result
 
@@ -272,7 +265,8 @@ Inspect the technical and semantic information available in the Knowledge Catalo
 2. The application displays the catalog status and version.
 3. The application displays the selected database objects and their technical metadata.
 4. The application displays automatically generated semantic descriptions and business synonyms when available.
-5. The user browses the catalog information.
+5. The application displays the active business context when available.
+6. The user browses the catalog information.
 
 ### Success Result
 
@@ -600,7 +594,7 @@ Regenerate the Knowledge Catalog from the current structure of the selected sour
 1. The user requests a catalog regeneration.
 2. The application rediscovers the current database structure within the selected Catalog Scope.
 3. The application records a new schema snapshot.
-4. The application regenerates the Knowledge Catalog from the current source schema.
+4. The application regenerates the Knowledge Catalog using the current source schema and business context.
 5. The application automatically generates the associated semantic descriptions and business synonyms.
 6. The project returns to the Ready state.
 
@@ -616,7 +610,7 @@ Regenerate the Knowledge Catalog from the current structure of the selected sour
 
 ### Success Result
 
-The Knowledge Catalog reflects the current database structure within the project's selected Catalog Scope.
+The Knowledge Catalog reflects the current database structure and business context within the project's selected Catalog Scope.
 
 ### Related Requirements
 
@@ -652,9 +646,10 @@ Maintain the descriptive information of a project.
 ### Main Success Scenario
 
 1. The user opens the project settings.
-2. The user modifies the name or description.
+2. The user modifies the name, description or business context.
 3. The application validates the changes.
 4. The project is updated.
+5. Business context changes take effect after successful catalog regeneration.
 
 ### Alternative Flows
 
@@ -662,6 +657,10 @@ Maintain the descriptive information of a project.
 
 1. The changes are rejected.
 2. Validation errors are displayed.
+
+#### Public Demo mode
+
+The predefined business context is displayed but cannot be modified.
 
 ### Success Result
 

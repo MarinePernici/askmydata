@@ -70,3 +70,39 @@ class CatalogSerializerTests(unittest.TestCase):
             "SYNONYMS sales orders, purchases",
             result,
         )
+
+    def test_serialize_includes_business_context(self):
+        catalog = KnowledgeCatalog(
+            tables=(),
+            business_context="All matches are badminton matches.",
+        )
+
+        result = CatalogSerializer().serialize(catalog)
+
+        self.assertIn("BUSINESS CONTEXT", result)
+        self.assertIn(
+            '"All matches are badminton matches."',
+            result,
+        )
+
+    def test_serialize_omits_empty_business_context(self):
+        catalog = KnowledgeCatalog(tables=())
+
+        result = CatalogSerializer().serialize(catalog)
+
+        self.assertNotIn("BUSINESS CONTEXT", result)
+
+    def test_serialize_encodes_business_context_as_json(self):
+        catalog = KnowledgeCatalog(
+            tables=(),
+            business_context='Les "disciplines" sont des catégories.\n'
+            "Tous les matchs concernent le badminton.",
+        )
+
+        result = CatalogSerializer().serialize(catalog)
+
+        self.assertIn(
+            '"Les \\"disciplines\\" sont des catégories.\\n'
+            'Tous les matchs concernent le badminton."',
+            result,
+        )

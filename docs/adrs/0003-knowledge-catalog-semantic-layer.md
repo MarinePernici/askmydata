@@ -35,7 +35,8 @@ The Knowledge Catalog is built from the selected Catalog Scope and contains:
 - discovered technical metadata;
 - schema snapshots;
 - automatically generated semantic descriptions;
-- automatically generated business synonyms.
+- automatically generated business synonyms;
+- optional project-level business context.
 
 The Query Engine never reasons directly over the complete database schema.
 
@@ -44,6 +45,10 @@ Instead, it consumes the contextual information provided by the Knowledge Catalo
 The external database remains the single source of truth.
 
 The Knowledge Catalog does not replicate or modify business data.
+
+Business context is provided by the user in Standard mode and predefined
+for each dataset in Public Demo mode. It is included in the catalog
+snapshot and used during semantic enrichment and SQL generation.
 
 ---
 
@@ -56,7 +61,7 @@ The Knowledge Catalog:
 - reduces the amount of information sent to the LLM;
 - improves prompt quality;
 - preserves business terminology;
-- enriches technical metadata with automatically generated business context;
+- combines technical metadata, generated semantic metadata and optional business context;
 - supports schema evolution;
 - isolates AI-specific concerns from database structures.
 
@@ -89,6 +94,7 @@ The semantic layer becomes an application asset rather than a property of the da
 - Catalog generation introduces an initialization step.
 - Catalog regeneration must be managed when source schemas evolve.
 - Additional synchronization logic is required.
+- Changes to business context require catalog regeneration to take effect.
 
 ---
 

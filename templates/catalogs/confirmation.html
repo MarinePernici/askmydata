@@ -14,35 +14,7 @@
     </header>
 
     <div class="wizard">
-        <div class="wizard-steps" aria-label="{% translate "Project creation progress" %}">
-            <div class="wizard-step wizard-step-complete">
-                <div class="wizard-step-indicator">1</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Project info" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step wizard-step-complete">
-                <div class="wizard-step-indicator">2</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Data source" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step wizard-step-complete">
-                <div class="wizard-step-indicator">3</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Data selection" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step wizard-step-active">
-                <div class="wizard-step-indicator">4</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Confirmation" %}</span>
-                </div>
-            </div>
-        </div>
+        {% include "components/project_setup_stepper.html" with current_step=3 %}
 
         <section class="card wizard-card">
             <div class="section-header">
@@ -78,6 +50,12 @@
                             <div class="confirmation-detail">
                                 <dt>{% translate "Description" %}</dt>
                                 <dd>{{ project.description }}</dd>
+                            </div>
+                        {% endif %}
+                        {% if business_context %}
+                            <div class="confirmation-detail">
+                                <dt>{% translate "Business context" %}</dt>
+                                <dd>{{ business_context|linebreaksbr }}</dd>
                             </div>
                         {% endif %}
                     </dl>

@@ -14,45 +14,9 @@
     </header>
 
     <div class="wizard">
-        <div class="wizard-steps" aria-label="{% translate "Project creation progress" %}">
-            <div class="wizard-step wizard-step-complete">
-                <div class="wizard-step-indicator">1</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Project info" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step wizard-step-complete">
-                <div class="wizard-step-indicator">2</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Data source" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step wizard-step-active">
-                <div class="wizard-step-indicator">3</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Data selection" %}</span>
-                </div>
-            </div>
-
-            <div class="wizard-step">
-                <div class="wizard-step-indicator">4</div>
-                <div class="wizard-step-content">
-                    <span class="wizard-step-title">{% translate "Confirmation" %}</span>
-                </div>
-            </div>
-        </div>
+        {% include "components/project_setup_stepper.html" with current_step=2 %}
 
         <section class="card wizard-card">
-            <div class="section-header">
-                <div class="section-header-content">
-                    <h2 class="section-header-title">{% translate "Data selection" %}</h2>
-                    <p class="section-header-description">
-                        {% translate "Select the PostgreSQL tables that should be included in this project." %}
-                    </p>
-                </div>
-            </div>
 
             {% if messages %}
                 {% for message in messages %}
@@ -84,6 +48,33 @@
             {% else %}
                 <form method="post" class="wizard-form">
                     {% csrf_token %}
+
+                    <div class="section-header">
+                        <div class="section-header-content">
+                            <h2 class="section-header-title">
+                                {% translate "Business context" %}
+                            </h2>
+                        </div>
+                    </div>
+
+                    {% if demo_mode %}
+                        {% include "components/business_context_readonly.html" %}
+                    {% else %}
+                        {% include "components/business_context_field.html" with form=business_context_form %}
+                    {% endif %}
+
+                    <hr class="wizard-section-divider">
+
+                    <div class="section-header">
+                        <div class="section-header-content">
+                            <h2 class="section-header-title">
+                                {% translate "Data selection" %}
+                            </h2>
+                            <p class="section-header-description">
+                                {% translate "Select the PostgreSQL tables that should be included in this project." %}
+                            </p>
+                        </div>
+                    </div>
 
                     <div class="table-selection-toolbar">
                         <span

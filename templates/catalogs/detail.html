@@ -5,17 +5,17 @@
 
 {% block content %}
 <div class="page-header">
-    <h1>{% translate "Catalog" %}</h1>
+    <div class="catalog-page-heading">
+        <h1>{% translate "Catalog" %}</h1>
+        <p class="text-secondary">
+            {% translate "Semantic information used by AskMyData to understand your data" %}
+        </p>
+    </div>
 </div>
 
 <section class="catalog-summary">
     <div class="catalog-summary-header">
-        <div>
-            <h2>{% translate "Knowledge catalog" %}</h2>
-            <p class="text-secondary">
-                {% translate "Semantic information used by AskMyData to understand your data" %}
-            </p>
-        </div>
+        <h2>{% translate "Catalog status" %}</h2>
     </div>
     {% if messages %}
         {% for message in messages %}
@@ -97,6 +97,20 @@
 </section>
 
 {% if catalog %}
+    {% if catalog.business_context %}
+        <section class="catalog-summary catalog-business-context">
+            <div class="catalog-summary-header">
+                <div>
+                    <h2>{% translate "Business context" %}</h2>
+                    <p class="text-secondary">
+                        {% translate "Business context used by the current knowledge catalog." %}
+                    </p>
+                </div>
+            </div>
+
+            <p>{{ catalog.business_context|linebreaksbr }}</p>
+        </section>
+    {% endif %}
     <section class="catalog-coverage">
         <h2>{% translate "Catalog coverage" %}</h2>
 
@@ -117,6 +131,10 @@
             </div>
         </div>
     </section>
+
+    <h2 class="catalog-browser-heading">
+        {% translate "Catalog explorer" %}
+    </h2>
 
     <section class="catalog-browser">
         <aside class="catalog-table-list">

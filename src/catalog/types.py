@@ -25,6 +25,7 @@ class KnowledgeCatalog:
     """Structured representation of an external data source schema."""
 
     tables: tuple[TableMetadata, ...]
+    business_context: str = ""
 
 
 @dataclass(frozen=True)

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 
 from apps.projects.exceptions import (
@@ -58,11 +59,21 @@ class ProjectService:
         owner,
         name: str,
         description: str = "",
+        business_context: str = "",
     ) -> Project:
+        if settings.PUBLIC_DEMO_MODE:
+            business_context = ""
+        else:
+            Project._meta.get_field("business_context").clean(
+                business_context,
+                None,
+            )
+
         return Project.objects.create(
             owner=owner,
             name=name,
             description=description,
+            business_context=business_context,
         )
 
     def update(
@@ -70,16 +81,27 @@ class ProjectService:
         project: Project,
         name: str,
         description: str,
+        business_context: str | None = None,
     ) -> None:
+        if business_context is not None and not settings.PUBLIC_DEMO_MODE:
+            Project._meta.get_field("business_context").clean(
+                business_context,
+                project,
+            )
         project.name = name
         project.description = description
-        project.save(
-            update_fields=[
-                "name",
-                "description",
-                "updated_at",
-            ]
-        )
+
+        update_fields = [
+            "name",
+            "description",
+            "updated_at",
+        ]
+
+        if business_context is not None and not settings.PUBLIC_DEMO_MODE:
+            project.business_context = business_context
+            update_fields.append("business_context")
+
+        project.save(update_fields=update_fields)
 
     def get_for_user(
         self,

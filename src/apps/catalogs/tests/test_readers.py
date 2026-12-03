@@ -25,6 +25,7 @@ class CatalogReaderTests(TestCase):
         )
 
         domain_catalog = KnowledgeCatalog(
+            business_context="This dataset contains customer orders.",
             tables=(
                 TableMetadata(
                     schema="sales",
@@ -46,7 +47,7 @@ class CatalogReaderTests(TestCase):
                         ),
                     ),
                 ),
-            )
+            ),
         )
 
         catalog = KnowledgeCatalogModel.objects.create(
@@ -151,3 +152,66 @@ class CatalogReaderTests(TestCase):
 
         with self.assertRaises(CatalogNotReadyError):
             reader.get_current(project)
+
+    def test_get_current_uses_snapshot_business_context(self):
+        project = create_test_project(
+            name="Test project",
+        )
+
+        project.business_context = "Updated project context."
+        project.save(update_fields=["business_context"])
+
+        catalog = KnowledgeCatalogModel.objects.create(
+            project=project,
+            status=KnowledgeCatalogModel.Status.READY,
+            version=2,
+        )
+
+        SchemaSnapshot.objects.create(
+            catalog=catalog,
+            version=1,
+            schema_data={
+                "tables": [],
+                "business_context": "Historical context.",
+            },
+        )
+
+        SchemaSnapshot.objects.create(
+            catalog=catalog,
+            version=2,
+            schema_data={
+                "tables": [],
+                "business_context": "Active catalog context.",
+            },
+        )
+
+        result = CatalogReader().get_current(project)
+
+        self.assertEqual(
+            result.business_context,
+            "Active catalog context.",
+        )
+
+    def test_get_current_supports_legacy_snapshot_without_business_context(self):
+        project = create_test_project(
+            name="Test project",
+        )
+
+        project.business_context = "New project context."
+        project.save(update_fields=["business_context"])
+
+        catalog = KnowledgeCatalogModel.objects.create(
+            project=project,
+            status=KnowledgeCatalogModel.Status.READY,
+            version=1,
+        )
+
+        SchemaSnapshot.objects.create(
+            catalog=catalog,
+            version=1,
+            schema_data={"tables": []},
+        )
+
+        result = CatalogReader().get_current(project)
+
+        self.assertEqual(result.business_context, "")

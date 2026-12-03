@@ -16,6 +16,7 @@ from connectors.types import (
 class CatalogSnapshotDeserializerTests(SimpleTestCase):
     def test_serialized_catalog_can_be_deserialized(self):
         catalog = KnowledgeCatalog(
+            business_context="Orders represent customer purchases.",
             tables=(
                 TableMetadata(
                     schema="sales",
@@ -47,7 +48,7 @@ class CatalogSnapshotDeserializerTests(SimpleTestCase):
                         ),
                     ),
                 ),
-            )
+            ),
         )
 
         serialized = CatalogSnapshotSerializer().serialize(catalog)
@@ -84,3 +85,25 @@ class CatalogSnapshotDeserializerTests(SimpleTestCase):
         self.assertFalse(
             catalog.tables[0].columns[0].is_primary_key,
         )
+
+    def test_deserialize_catalog_with_business_context(self):
+        data = {
+            "business_context": "All matches are badminton matches.",
+            "tables": [],
+        }
+
+        catalog = CatalogSnapshotDeserializer().deserialize(data)
+
+        self.assertEqual(
+            catalog.business_context,
+            "All matches are badminton matches.",
+        )
+
+    def test_deserialize_legacy_snapshot_without_business_context(self):
+        data = {
+            "tables": [],
+        }
+
+        catalog = CatalogSnapshotDeserializer().deserialize(data)
+
+        self.assertEqual(catalog.business_context, "")

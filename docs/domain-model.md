@@ -314,6 +314,7 @@ A Project groups all resources required to explore one structured data source.
 - id
 - name
 - description
+- business_context (optional)
 - status
 - created_at
 - updated_at
@@ -373,6 +374,8 @@ A project may be archived only from the `ready` state. Projects that have not co
 - Project history is preserved after archival.
 - Projects that have not completed setup may be physically deleted.
 - Ready projects are preserved and may be archived instead of deleted.
+- Business context is optional and limited to 2,000 characters.
+- Changes to business context require successful catalog regeneration to take effect.
 
 #### Public Demo
 
@@ -381,6 +384,7 @@ A project may be archived only from the `ready` state. Projects that have not co
 - Incomplete, active and archived projects count towards this limit.
 - Deleting an incomplete project releases a project slot.
 - Archiving a project does not release a project slot.
+- Business context is predefined for each demonstration dataset and cannot be modified by users.
 
 ### Release
 
@@ -559,6 +563,8 @@ A KnowledgeCatalog:
 - The catalog cannot modify the source database.
 - A project becomes Ready only when the catalog is Ready.
 - Regenerating the catalog creates a new SchemaSnapshot.
+- Business context is captured in the catalog snapshot and used during semantic enrichment and SQL generation.
+- Failed regeneration preserves the previously active catalog and its business context.
 
 ### Release
 
@@ -634,7 +640,7 @@ SemanticMetadata:
 - Semantic metadata supplements technical metadata.
 - Semantic metadata is generated automatically.
 - It never modifies the source schema.
-- Catalog regeneration generates semantic metadata from the current source schema within the existing CatalogScope.
+- Catalog regeneration generates semantic metadata from the current source schema within the existing CatalogScope, using business context when available.
 
 ### Release
 

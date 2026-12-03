@@ -1,0 +1,39 @@
+{% load i18n %}
+
+<div class="wizard-steps" aria-label="{% translate 'Project creation progress' %}">
+    <div
+        class="wizard-step{% if current_step == 1 %} wizard-step-active{% elif current_step > 1 %} wizard-step-complete{% endif %}"
+        {% if current_step == 1 %}aria-current="step"{% endif %}
+    >
+        <div class="wizard-step-indicator">1</div>
+        <div class="wizard-step-content">
+            <span class="wizard-step-title">
+                {% translate "Project setup" %}
+            </span>
+        </div>
+    </div>
+
+    <div
+        class="wizard-step{% if current_step == 2 %} wizard-step-active{% elif current_step > 2 %} wizard-step-complete{% endif %}"
+        {% if current_step == 2 %}aria-current="step"{% endif %}
+    >
+        <div class="wizard-step-indicator">2</div>
+        <div class="wizard-step-content">
+            <span class="wizard-step-title">
+                {% translate "Catalog setup" %}
+            </span>
+        </div>
+    </div>
+
+    <div
+        class="wizard-step{% if current_step == 3 %} wizard-step-active{% endif %}"
+        {% if current_step == 3 %}aria-current="step"{% endif %}
+    >
+        <div class="wizard-step-indicator">3</div>
+        <div class="wizard-step-content">
+            <span class="wizard-step-title">
+                {% translate "Confirmation" %}
+            </span>
+        </div>
+    </div>
+</div>

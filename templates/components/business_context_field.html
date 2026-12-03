@@ -1,0 +1,44 @@
+{% load i18n %}
+
+{% if form.business_context %}
+    <div class="form-field">
+        <label
+            for="{{ form.business_context.id_for_label }}"
+            class="form-label"
+        >
+            {% translate "Business context (optional)" %}
+        </label>
+
+        <textarea
+            name="{{ form.business_context.html_name }}"
+            id="{{ form.business_context.id_for_label }}"
+            class="form-textarea"
+            rows="5"
+            maxlength="{{ form.business_context.field.max_length }}"
+            aria-describedby="business-context-help"
+            placeholder="{% translate 'Describe the business domain, terminology, units, and specific characteristics of your data.' %}"
+            {% if form.business_context.errors %}aria-invalid="true"{% endif %}
+            {% if project.is_archived %}disabled{% endif %}
+        >{{ form.business_context.value|default_if_none:'' }}</textarea>
+
+        <div id="business-context-help" class="text-secondary">
+            <p>
+                {% translate "Provide additional information to help the AI understand your data and generate more relevant queries." %}
+            </p>
+
+            <p>
+                {% translate "Maximum 2,000 characters." %}
+            </p>
+
+            {% if show_regeneration_notice and not project.is_archived %}
+                <p>
+                    {% translate "Changes to the business context will take effect after the knowledge catalog is regenerated." %}
+                </p>
+            {% endif %}
+        </div>
+
+        {% for error in form.business_context.errors %}
+            <span class="form-error">{{ error }}</span>
+        {% endfor %}
+    </div>
+{% endif %}

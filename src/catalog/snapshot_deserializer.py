@@ -15,6 +15,7 @@ class CatalogSnapshotDeserializer:
         data: dict,
     ) -> KnowledgeCatalog:
         return KnowledgeCatalog(
+            business_context=data.get("business_context", ""),
             tables=tuple(
                 TableMetadata(
                     schema=table["schema"],
@@ -52,5 +53,5 @@ class CatalogSnapshotDeserializer:
                     ),
                 )
                 for table in data["tables"]
-            )
+            ),
         )

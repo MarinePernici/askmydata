@@ -3,6 +3,7 @@ import logging
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ImproperlyConfigured
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
@@ -14,13 +15,17 @@ from apps.projects.exceptions import (
     ArchivedProjectError,
     InvalidProjectStateError,
 )
+from apps.projects.forms import ProjectInfoForm
 from apps.projects.models import Project
 from apps.projects.services import ProjectService
-from config.demo_datasets import get_demo_dataset_connection
 
 from .error_messages import get_safe_interface_error_message
 from .exceptions import DataSourceConnectionError
-from .forms import DataSourceForm, DemoDataSourceForm
+from .forms import (
+    DataSourceForm,
+    DemoDataSourceForm,
+    get_connection_parameters,
+)
 from .models import DataSource
 from .services import DataSourceService
 
@@ -50,33 +55,85 @@ def data_source_configure(request, project_id):
     demo_mode = settings.PUBLIC_DEMO_MODE
     form_class = DemoDataSourceForm if demo_mode else DataSourceForm
 
+    data_source = DataSource.objects.filter(
+        project=project,
+    ).first()
+
     if request.method == "POST":
-        form = form_class(request.POST)
+        project_form = ProjectInfoForm(request.POST)
+        data_source_form = form_class(request.POST)
 
-        if form.is_valid():
+        project_is_valid = project_form.is_valid()
+        data_source_is_valid = data_source_form.is_valid()
+
+        if project_is_valid and data_source_is_valid:
+            data_source_service = DataSourceService()
+
             try:
-                if demo_mode:
-                    dataset_key = form.cleaned_data["dataset"]
-                    connection = get_demo_dataset_connection(dataset_key)
-                    connection["demo_dataset_key"] = dataset_key
-                else:
-                    connection = {
-                        field: form.cleaned_data[field]
-                        for field in (
-                            "host",
-                            "port",
-                            "database",
-                            "username",
-                            "password",
-                        )
-                    }
+                connection_parameters = get_connection_parameters(
+                    data_source_form,
+                )
 
-                DataSourceService().configure_and_test(
-                    project=project,
-                    **connection,
+                demo_dataset_key = connection_parameters.get(
+                    "demo_dataset_key",
+                )
+
+                config = data_source_service.resolve_connection_config(
+                    **connection_parameters,
+                )
+
+                data_source_service.validate_connection(config)
+
+                with transaction.atomic():
+                    project = Project.objects.select_for_update().get(
+                        id=project_id,
+                        owner=request.user,
+                    )
+
+                    project_service.ensure_setup_incomplete(project)
+
+                    current_data_source = DataSource.objects.filter(
+                        project=project,
+                    ).first()
+
+                    source_changed = (
+                        current_data_source is None
+                        or data_source_service.has_source_changed(
+                            data_source=current_data_source,
+                            config=config,
+                            demo_dataset_key=demo_dataset_key,
+                        )
+                    )
+
+                    project_service.update(
+                        project=project,
+                        name=project_form.cleaned_data["name"],
+                        description=project_form.cleaned_data["description"],
+                    )
+
+                    data_source_service.persist_validated_connection(
+                        project=project,
+                        config=config,
+                        demo_dataset_key=demo_dataset_key,
+                    )
+
+                    if source_changed:
+                        CatalogScope.objects.filter(
+                            project=project,
+                        ).delete()
+
+            except Project.DoesNotExist:
+                raise Http404
+
+            except InvalidProjectStateError:
+                return redirect(
+                    "project-detail",
+                    project_id=project.id,
                 )
 
             except ImproperlyConfigured:
+                if not demo_mode:
+                    raise
                 logger.exception(
                     "Demo dataset configuration is incomplete.",
                     extra={
@@ -84,13 +141,14 @@ def data_source_configure(request, project_id):
                         "project_id": str(project.id),
                     },
                 )
-                form.add_error(
+
+                data_source_form.add_error(
                     None,
                     _("The selected demo dataset is temporarily unavailable."),
                 )
 
             except DataSourceConnectionError as exc:
-                form.add_error(
+                data_source_form.add_error(
                     None,
                     get_safe_interface_error_message(exc),
                 )
@@ -100,30 +158,39 @@ def data_source_configure(request, project_id):
                     "catalog-scope",
                     project_id=project.id,
                 )
+
     else:
-        if demo_mode:
-            form = DemoDataSourceForm()
-        else:
-            try:
-                data_source = project.data_source
-            except DataSource.DoesNotExist:
-                form = DataSourceForm()
+        project_form = ProjectInfoForm(
+            initial={
+                "name": project.name,
+                "description": project.description,
+            },
+        )
+
+        initial = {}
+
+        if data_source is not None:
+            if demo_mode:
+                initial = {
+                    "dataset": data_source.demo_dataset_key,
+                }
             else:
-                form = DataSourceForm(
-                    initial={
-                        "host": data_source.host,
-                        "port": data_source.port,
-                        "database": data_source.database,
-                        "username": data_source.username,
-                    }
-                )
+                initial = {
+                    "host": data_source.host,
+                    "port": data_source.port,
+                    "database": data_source.database,
+                    "username": data_source.username,
+                }
+
+        data_source_form = form_class(initial=initial)
 
     return render(
         request,
-        "data_sources/configure.html",
+        "projects/project_setup.html",
         {
             "project": project,
-            "form": form,
+            "project_form": project_form,
+            "data_source_form": data_source_form,
             "creation_mode": True,
             "demo_mode": demo_mode,
         },

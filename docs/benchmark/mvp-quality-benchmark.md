@@ -1611,3 +1611,60 @@ benchmark have also been resolved and validated.
 
 Production-readiness work remains intentionally separate from this benchmark
 and outside the MVP scope.
+
+---
+
+## 7. LLM Migration and Regression Validation
+
+**Date:** December 2026
+
+A targeted regression benchmark was conducted in preparation for the
+replacement of `gpt-5-mini`.
+
+Two candidate models, `gpt-6.1-terra` and `gpt-6-luna`, were evaluated using
+Pagila and additional public demo datasets.
+
+`gpt-6-luna` was selected based on the observed functional results.
+
+### Improvements
+
+The benchmark led to:
+
+- stronger SQL generation and answer generation instructions;
+- optional business context integrated into the Knowledge Catalog;
+- improved handling of domain terminology and temporal ambiguity;
+- improved response language and formatting;
+- consistent display of pipeline execution steps.
+
+### Regression Results
+
+| Scenario | Validated behavior |
+|---|---|
+| Case-sensitive text filters | Case-insensitive matching where appropriate |
+| Unnecessary domain filters | Correct interpretation of dataset terminology |
+| Temporal ambiguity | Clarification before SQL execution |
+| Response language | Matches the current question |
+| Monetary amounts | No unsupported currency assumptions |
+| Response formatting | Plain-text answers |
+| Pipeline display | Logical execution-step ordering |
+
+Additional tests confirmed that business context does not prevent legitimate
+filters or introduce unnecessary clarification requests.
+
+For BENCH-QA-008, the current Pagila demo database reference results are:
+
+- Payment date: `885.06`
+- Rental date: `333.24`
+
+These values supersede the historical reference of `888.04` for the current
+demo database. Historical MVP observations are retained above.
+
+All targeted regression scenarios passed after the improvements.
+
+Automated regression suites:
+
+- Standard: 747 tests passed.
+- Public Demo: 92 tests passed.
+
+These results validate the tested scenarios but do not guarantee deterministic
+LLM behavior or correctness for every possible question.

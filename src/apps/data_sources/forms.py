@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 
 from config.demo_datasets import DEMO_DATASETS
 
@@ -24,3 +25,21 @@ class DemoDataSourceForm(forms.Form):
             for dataset in DEMO_DATASETS.values()
         ],
     )
+
+
+def get_connection_parameters(form) -> dict:
+    if settings.PUBLIC_DEMO_MODE:
+        return {
+            "demo_dataset_key": form.cleaned_data["dataset"],
+        }
+
+    return {
+        field: form.cleaned_data[field]
+        for field in (
+            "host",
+            "port",
+            "database",
+            "username",
+            "password",
+        )
+    }

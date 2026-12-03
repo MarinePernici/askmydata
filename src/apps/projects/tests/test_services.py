@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ObjectDoesNotExist
-from django.test import TestCase
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.test import TestCase, override_settings
 
 from apps.catalogs.models import CatalogScope
 from apps.data_sources.models import DataSource
@@ -452,3 +452,176 @@ class ProjectServiceTests(TestCase):
 
         with self.assertRaises(InvalidProjectStateError):
             ProjectService().get_setup_url_name(project)
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_create_project_persists_business_context(self):
+        user = get_user_model().objects.create_user(
+            username="context-user",
+            password="test-password",
+        )
+
+        project = ProjectService().create(
+            owner=user,
+            name="Badminton project",
+            business_context="All matches are badminton matches.",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(
+            project.business_context,
+            "All matches are badminton matches.",
+        )
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_update_project_updates_business_context(self):
+        project = create_test_project()
+
+        ProjectService().update(
+            project=project,
+            name=project.name,
+            description=project.description,
+            business_context="Updated business context.",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(
+            project.business_context,
+            "Updated business context.",
+        )
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_update_project_can_clear_business_context(self):
+        project = create_test_project()
+        project.business_context = "Original context."
+        project.save(update_fields=["business_context"])
+
+        ProjectService().update(
+            project=project,
+            name=project.name,
+            description=project.description,
+            business_context="",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(project.business_context, "")
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_update_project_preserves_business_context_when_omitted(self):
+        project = create_test_project()
+        project.business_context = "Original context."
+        project.save(update_fields=["business_context"])
+
+        ProjectService().update(
+            project=project,
+            name="Updated project",
+            description="Updated description.",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(
+            project.business_context,
+            "Original context.",
+        )
+        self.assertEqual(project.name, "Updated project")
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    def test_public_demo_create_ignores_business_context(self):
+        user = get_user_model().objects.create_user(
+            username="demo-context-user",
+            password="test-password",
+        )
+
+        project = ProjectService().create(
+            owner=user,
+            name="Demo project",
+            business_context="Unauthorized context.",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(project.business_context, "")
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    def test_public_demo_update_ignores_business_context(self):
+        project = create_test_project()
+
+        ProjectService().update(
+            project=project,
+            name="Updated demo project",
+            description=project.description,
+            business_context="Unauthorized context.",
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(project.business_context, "")
+        self.assertEqual(project.name, "Updated demo project")
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_create_project_rejects_excessive_business_context(self):
+        user = get_user_model().objects.create_user(
+            username="long-context-user",
+            password="test-password",
+        )
+
+        with self.assertRaises(ValidationError):
+            ProjectService().create(
+                owner=user,
+                name="Invalid project",
+                business_context="a" * 2001,
+            )
+
+        self.assertFalse(
+            Project.objects.filter(owner=user).exists(),
+        )
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_update_project_rejects_excessive_business_context(self):
+        project = create_test_project(
+            name="Original project",
+            description="Original description.",
+        )
+        project.business_context = "Original context."
+        project.save(update_fields=["business_context"])
+
+        with self.assertRaises(ValidationError):
+            ProjectService().update(
+                project=project,
+                name="Updated project",
+                description="Updated description.",
+                business_context="a" * 2001,
+            )
+
+        self.assertEqual(project.name, "Original project")
+        self.assertEqual(project.description, "Original description.")
+        self.assertEqual(project.business_context, "Original context.")
+
+        project.refresh_from_db()
+
+        self.assertEqual(project.name, "Original project")
+        self.assertEqual(project.description, "Original description.")
+        self.assertEqual(project.business_context, "Original context.")
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_create_project_accepts_maximum_business_context_length(self):
+        user = get_user_model().objects.create_user(
+            username="max-context-user",
+            password="test-password",
+        )
+
+        project = ProjectService().create(
+            owner=user,
+            name="Valid project",
+            business_context="a" * 2000,
+        )
+
+        project.refresh_from_db()
+
+        self.assertEqual(
+            len(project.business_context),
+            2000,
+        )

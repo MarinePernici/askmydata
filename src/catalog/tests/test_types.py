@@ -3,6 +3,7 @@ import unittest
 from catalog.types import (
     CatalogScope,
     CatalogTableSelection,
+    KnowledgeCatalog,
     SemanticMetadata,
     TableMetadata,
 )
@@ -80,4 +81,22 @@ class TableMetadataTests(unittest.TestCase):
                 "sales orders",
                 "purchases",
             ),
+        )
+
+
+class KnowledgeCatalogTests(unittest.TestCase):
+    def test_catalog_business_context_is_empty_by_default(self):
+        catalog = KnowledgeCatalog(tables=())
+
+        self.assertEqual(catalog.business_context, "")
+
+    def test_catalog_can_contain_business_context(self):
+        catalog = KnowledgeCatalog(
+            tables=(),
+            business_context="All matches are badminton matches.",
+        )
+
+        self.assertEqual(
+            catalog.business_context,
+            "All matches are badminton matches.",
         )

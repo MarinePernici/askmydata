@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxLengthValidator
 from django.db import models
 
 
@@ -22,6 +23,13 @@ class Project(models.Model):
     name = models.CharField(max_length=255)
 
     description = models.TextField(blank=True)
+
+    business_context = models.TextField(
+        max_length=2000,
+        blank=True,
+        default="",
+        validators=[MaxLengthValidator(2000)],
+    )
 
     status = models.CharField(
         max_length=32,

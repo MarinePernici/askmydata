@@ -16,7 +16,7 @@ AskMyData construit un Knowledge Catalog sémantique à partir du schéma sélec
 
 - Exploration de données PostgreSQL en langage naturel
 - Découverte automatique du schéma de la base de données
-- Knowledge Catalog sémantique avec descriptions générées et synonymes orientés métier
+- Knowledge Catalog sémantique avec descriptions générées, synonymes orientés métier et contexte métier optionnel
 - Pipeline contrôlé de génération SQL à partir du langage naturel
 - Validation obligatoire du SQL avant exécution
 - Accès en lecture seule aux sources de données externes
@@ -63,6 +63,11 @@ Il combine :
 Chaque projet définit un **Catalog Scope** contenant les schémas et les tables disponibles pour l'exploration.
 
 Le Knowledge Catalog peut être régénéré à partir du schéma actuel de la source tout en conservant ce périmètre.
+
+Le contexte métier optionnel améliore l'enrichissement sémantique et la
+génération SQL. Il est défini par l'utilisateur en mode Standard et
+prédéfini pour chaque jeu de données en mode Public Demo.
+Les modifications prennent effet après une régénération réussie du catalogue.
 
 ## Exploration conversationnelle des données
 

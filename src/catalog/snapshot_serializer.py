@@ -7,6 +7,7 @@ class CatalogSnapshotSerializer:
         catalog: KnowledgeCatalog,
     ) -> dict:
         return {
+            "business_context": catalog.business_context,
             "tables": [
                 {
                     "schema": table.schema,
@@ -44,5 +45,5 @@ class CatalogSnapshotSerializer:
                     ),
                 }
                 for table in catalog.tables
-            ]
+            ],
         }

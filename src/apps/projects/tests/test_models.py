@@ -54,3 +54,20 @@ class ProjectModelTests(TestCase):
         )
 
         self.assertTrue(project.is_archived)
+
+    def test_project_business_context_is_empty_by_default(self):
+        project = create_test_project()
+
+        self.assertEqual(project.business_context, "")
+
+    def test_project_business_context_is_persisted(self):
+        project = create_test_project()
+
+        project.business_context = "All matches are badminton matches."
+        project.save(update_fields=["business_context"])
+        project.refresh_from_db()
+
+        self.assertEqual(
+            project.business_context,
+            "All matches are badminton matches.",
+        )

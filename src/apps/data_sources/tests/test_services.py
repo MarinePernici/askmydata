@@ -9,6 +9,7 @@ from apps.data_sources.models import DataSource
 from apps.data_sources.services import DataSourceService
 from apps.projects.models import Project
 from apps.projects.tests.factories import create_test_project
+from connectors.postgresql import PostgreSQLConnectionConfig
 
 
 class SuccessfulConnector:
@@ -467,6 +468,293 @@ class DataSourceServiceTests(TestCase):
         self.assertEqual(self.data_source.encrypted_password, original_password)
         self.assertIsNone(self.data_source.demo_dataset_key)
 
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_resolve_standard_connection_config(self, resolver):
+        connector_class = Mock()
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+
+        config = service.resolve_connection_config(
+            host="new-host",
+            port=5433,
+            database="new_database",
+            username="new_user",
+            password="new-password",
+            demo_dataset_key="pagila",
+        )
+
+        self.assertIsInstance(
+            config,
+            PostgreSQLConnectionConfig,
+        )
+        self.assertEqual(config.host, "new-host")
+        self.assertEqual(config.port, 5433)
+        self.assertEqual(config.database, "new_database")
+        self.assertEqual(config.user, "new_user")
+        self.assertEqual(config.password, "new-password")
+
+        resolver.assert_not_called()
+        connector_class.assert_not_called()
+
+        self.data_source.refresh_from_db()
+
+        self.assertEqual(self.data_source.host, "localhost")
+        self.assertEqual(self.data_source.database, "example")
+        self.assertEqual(
+            self.data_source.get_password(),
+            "secret-password",
+        )
+
+    def test_validate_connection_accepts_read_only_source(self):
+        connector_class = Mock()
+        connector = connector_class.return_value
+
+        connector.test_connection.return_value = True
+        connector.has_read_only_permissions.return_value = True
+
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+        config = self.data_source.to_connection_config()
+
+        result = service.validate_connection(config)
+
+        self.assertIsNone(result)
+
+        connector_class.assert_called_once_with(config)
+        connector.test_connection.assert_called_once_with()
+        connector.has_read_only_permissions.assert_called_once_with()
+
+    def test_validate_connection_rejects_failed_connection(self):
+        connector_class = Mock()
+        connector = connector_class.return_value
+
+        connector.test_connection.return_value = False
+
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+        config = self.data_source.to_connection_config()
+
+        with self.assertRaisesMessage(
+            DataSourceConnectionError,
+            "Unable to connect to the data source.",
+        ):
+            service.validate_connection(config)
+
+        connector_class.assert_called_once_with(config)
+        connector.test_connection.assert_called_once_with()
+        connector.has_read_only_permissions.assert_not_called()
+
+    def test_validate_connection_rejects_writable_source(self):
+        connector_class = Mock()
+        connector = connector_class.return_value
+
+        connector.test_connection.return_value = True
+        connector.has_read_only_permissions.return_value = False
+
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+        config = self.data_source.to_connection_config()
+
+        with self.assertRaisesMessage(
+            DataSourceConnectionError,
+            "The database user must have read-only permissions.",
+        ):
+            service.validate_connection(config)
+
+        connector_class.assert_called_once_with(config)
+        connector.test_connection.assert_called_once_with()
+        connector.has_read_only_permissions.assert_called_once_with()
+
+    @patch("apps.data_sources.services.logger")
+    def test_persist_validated_connection_saves_configuration(
+        self,
+        logger,
+    ):
+        project = create_test_project(
+            name="New project",
+        )
+        connector_class = Mock()
+
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+        config = service.resolve_connection_config(
+            host="new-host",
+            port=5433,
+            database="new_database",
+            username="new_user",
+            password="new-password",
+        )
+
+        data_source = service.persist_validated_connection(
+            project=project,
+            config=config,
+        )
+
+        data_source.refresh_from_db()
+        project.refresh_from_db()
+
+        self.assertEqual(data_source.project, project)
+        self.assertEqual(data_source.host, config.host)
+        self.assertEqual(data_source.port, config.port)
+        self.assertEqual(data_source.database, config.database)
+        self.assertEqual(data_source.username, config.user)
+        self.assertEqual(
+            data_source.get_password(),
+            config.password,
+        )
+        self.assertNotEqual(
+            data_source.encrypted_password,
+            config.password,
+        )
+        self.assertIsNone(data_source.demo_dataset_key)
+        self.assertEqual(
+            data_source.connection_status,
+            DataSource.ConnectionStatus.CONNECTED,
+        )
+        self.assertIsNotNone(data_source.last_connection_at)
+        self.assertEqual(
+            project.status,
+            Project.Status.CONFIGURING,
+        )
+
+        connector_class.assert_not_called()
+
+        logger.info.assert_called_once_with(
+            "Data source connection tested.",
+            extra={
+                "event": "data_source.connection_tested",
+                "project_id": project.id,
+                "connection_status": (DataSource.ConnectionStatus.CONNECTED),
+            },
+        )
+
+    def test_persist_validated_connection_updates_existing_source(self):
+        self.data_source.demo_dataset_key = "pagila"
+        self.data_source.save(
+            update_fields=["demo_dataset_key"],
+        )
+
+        original_id = self.data_source.id
+        original_password = self.data_source.encrypted_password
+
+        connector_class = Mock()
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+
+        config = service.resolve_connection_config(
+            host="updated-host",
+            port=5433,
+            database="updated_database",
+            username="updated_user",
+            password="updated-password",
+        )
+
+        data_source = service.persist_validated_connection(
+            project=self.project,
+            config=config,
+            demo_dataset_key="pagila",
+        )
+
+        data_source.refresh_from_db()
+
+        self.assertEqual(data_source.id, original_id)
+        self.assertEqual(data_source.host, config.host)
+        self.assertEqual(data_source.port, config.port)
+        self.assertEqual(data_source.database, config.database)
+        self.assertEqual(data_source.username, config.user)
+        self.assertEqual(
+            data_source.get_password(),
+            config.password,
+        )
+        self.assertNotEqual(
+            data_source.encrypted_password,
+            original_password,
+        )
+        self.assertIsNone(data_source.demo_dataset_key)
+        self.assertEqual(
+            data_source.connection_status,
+            DataSource.ConnectionStatus.CONNECTED,
+        )
+        self.assertIsNotNone(data_source.last_connection_at)
+        self.assertEqual(
+            DataSource.objects.filter(
+                project=self.project,
+            ).count(),
+            1,
+        )
+
+        connector_class.assert_not_called()
+
+    def test_has_source_changed_returns_false_for_identical_config(self):
+        service = DataSourceService()
+        config = self.data_source.to_connection_config()
+
+        self.assertFalse(
+            service.has_source_changed(
+                data_source=self.data_source,
+                config=config,
+            )
+        )
+
+    def test_has_source_changed_detects_each_identity_field(self):
+        service = DataSourceService()
+
+        parameters = {
+            "host": self.data_source.host,
+            "port": self.data_source.port,
+            "database": self.data_source.database,
+            "username": self.data_source.username,
+            "password": self.data_source.get_password(),
+        }
+
+        changes = {
+            "host": "different-host",
+            "port": 5433,
+            "database": "different_database",
+            "username": "different_user",
+        }
+
+        for field, value in changes.items():
+            with self.subTest(field=field):
+                config = service.resolve_connection_config(
+                    **{
+                        **parameters,
+                        field: value,
+                    }
+                )
+
+                self.assertTrue(
+                    service.has_source_changed(
+                        data_source=self.data_source,
+                        config=config,
+                    )
+                )
+
+    def test_has_source_changed_ignores_password_and_demo_key(self):
+        service = DataSourceService()
+
+        config = service.resolve_connection_config(
+            host=self.data_source.host,
+            port=self.data_source.port,
+            database=self.data_source.database,
+            username=self.data_source.username,
+            password="different-password",
+        )
+
+        self.assertFalse(
+            service.has_source_changed(
+                data_source=self.data_source,
+                config=config,
+                demo_dataset_key="pagila",
+            )
+        )
+
 
 @override_settings(PUBLIC_DEMO_MODE=True)
 class DemoDataSourceServiceTests(TestCase):
@@ -544,3 +832,221 @@ class DemoDataSourceServiceTests(TestCase):
             )
 
         self.assertFalse(DataSource.objects.filter(project=project).exists())
+
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_resolve_demo_connection_uses_server_parameters(self, resolver):
+        resolver.return_value = {
+            "host": "trusted-demo-host",
+            "port": 5432,
+            "database": "pagila",
+            "username": "pagila_readonly",
+            "password": "server-secret",
+        }
+
+        connector_class = Mock()
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+
+        config = service.resolve_connection_config(
+            host="attacker-host",
+            port=9999,
+            database="attacker-db",
+            username="attacker",
+            password="attacker-password",
+            demo_dataset_key="pagila",
+        )
+
+        self.assertIsInstance(
+            config,
+            PostgreSQLConnectionConfig,
+        )
+        self.assertEqual(config.host, "trusted-demo-host")
+        self.assertEqual(config.port, 5432)
+        self.assertEqual(config.database, "pagila")
+        self.assertEqual(config.user, "pagila_readonly")
+        self.assertEqual(config.password, "server-secret")
+
+        resolver.assert_called_once_with("pagila")
+        connector_class.assert_not_called()
+
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_resolve_demo_connection_requires_dataset(self, resolver):
+        service = DataSourceService()
+
+        for dataset_key in (None, ""):
+            with (
+                self.subTest(dataset_key=dataset_key),
+                self.assertRaisesMessage(
+                    DataSourceConnectionError,
+                    "A demo dataset must be selected.",
+                ),
+            ):
+                service.resolve_connection_config(
+                    demo_dataset_key=dataset_key,
+                )
+
+        resolver.assert_not_called()
+
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_resolve_demo_connection_rejects_unknown_dataset(self, resolver):
+        resolver.side_effect = ValueError(
+            "Unknown demo dataset.",
+        )
+
+        service = DataSourceService()
+
+        with self.assertRaisesMessage(
+            DataSourceConnectionError,
+            "Invalid demo dataset.",
+        ):
+            service.resolve_connection_config(
+                demo_dataset_key="unknown",
+            )
+
+        resolver.assert_called_once_with("unknown")
+
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_resolve_demo_connection_propagates_configuration_error(
+        self,
+        resolver,
+    ):
+        resolver.side_effect = ImproperlyConfigured(
+            "Missing password configuration for demo dataset: pagila"
+        )
+
+        service = DataSourceService()
+
+        with self.assertRaises(ImproperlyConfigured):
+            service.resolve_connection_config(
+                demo_dataset_key="pagila",
+            )
+
+        resolver.assert_called_once_with("pagila")
+
+    @patch("apps.data_sources.services.get_demo_dataset_connection")
+    def test_persist_validated_demo_connection_preserves_dataset_key(
+        self,
+        resolver,
+    ):
+        resolver.return_value = {
+            "host": "trusted-demo-host",
+            "port": 5432,
+            "database": "pagila",
+            "username": "pagila_readonly",
+            "password": "server-secret",
+        }
+
+        project = create_test_project(
+            name="Demo project",
+        )
+        connector_class = Mock()
+
+        service = DataSourceService(
+            connector_class=connector_class,
+        )
+
+        config = service.resolve_connection_config(
+            demo_dataset_key="pagila",
+        )
+
+        data_source = service.persist_validated_connection(
+            project=project,
+            config=config,
+            demo_dataset_key="pagila",
+        )
+
+        data_source.refresh_from_db()
+        project.refresh_from_db()
+
+        self.assertEqual(data_source.demo_dataset_key, "pagila")
+        self.assertEqual(data_source.host, config.host)
+        self.assertEqual(data_source.port, config.port)
+        self.assertEqual(data_source.database, config.database)
+        self.assertEqual(data_source.username, config.user)
+        self.assertEqual(
+            data_source.get_password(),
+            config.password,
+        )
+        self.assertNotEqual(
+            data_source.encrypted_password,
+            config.password,
+        )
+        self.assertEqual(
+            data_source.connection_status,
+            DataSource.ConnectionStatus.CONNECTED,
+        )
+        self.assertIsNotNone(data_source.last_connection_at)
+        self.assertEqual(
+            project.status,
+            Project.Status.CONFIGURING,
+        )
+
+        resolver.assert_called_once_with("pagila")
+        connector_class.assert_not_called()
+
+    def test_has_source_changed_ignores_connection_parameters_for_same_dataset(
+        self,
+    ):
+        project = create_test_project(
+            name="Demo project",
+        )
+
+        data_source = DataSource.objects.create(
+            project=project,
+            demo_dataset_key="pagila",
+            host="original-host",
+            port=5432,
+            database="original_database",
+            username="original_user",
+        )
+
+        config = PostgreSQLConnectionConfig(
+            host="different-host",
+            port=5433,
+            database="different_database",
+            user="different_user",
+            password="different-password",
+        )
+
+        service = DataSourceService()
+
+        self.assertFalse(
+            service.has_source_changed(
+                data_source=data_source,
+                config=config,
+                demo_dataset_key="pagila",
+            )
+        )
+
+    def test_has_source_changed_detects_different_demo_dataset(self):
+        project = create_test_project(
+            name="Demo project",
+        )
+
+        data_source = DataSource.objects.create(
+            project=project,
+            demo_dataset_key="pagila",
+            host="demo-host",
+            port=5432,
+            database="demo_database",
+            username="readonly",
+        )
+
+        config = PostgreSQLConnectionConfig(
+            host=data_source.host,
+            port=data_source.port,
+            database=data_source.database,
+            user=data_source.username,
+            password="server-secret",
+        )
+
+        service = DataSourceService()
+
+        self.assertTrue(
+            service.has_source_changed(
+                data_source=data_source,
+                config=config,
+                demo_dataset_key="eeg",
+            )
+        )

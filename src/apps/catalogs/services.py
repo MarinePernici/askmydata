@@ -1,4 +1,5 @@
 import logging
+from dataclasses import replace
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
@@ -21,6 +22,8 @@ from catalog.semantic_enricher import SemanticEnricher
 from catalog.snapshot_serializer import CatalogSnapshotSerializer
 from catalog.types import KnowledgeCatalog as DomainKnowledgeCatalog
 from connectors.postgresql import PostgreSQLConnector
+
+from .business_context import resolve_business_context
 
 logger = logging.getLogger(__name__)
 
@@ -80,8 +83,15 @@ class CatalogService:
         )
 
         try:
+            business_context = resolve_business_context(project)
+
             catalog = builder.build(
                 scope=domain_scope,
+            )
+
+            catalog = replace(
+                catalog,
+                business_context=business_context,
             )
 
             if self._semantic_enricher is not None:

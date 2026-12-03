@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create project" %} · AskMyData{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-header-title">
+                {% translate "Create project" %}
+            </h1>
+            <p class="page-header-description">
+                {% translate "Set up a new project to explore your data with AskMyData." %}
+            </p>
+        </div>
+    </header>
+
+    <div class="wizard">
+
+        {% include "components/project_setup_stepper.html" with current_step=1 %}
+
+        <section class="card wizard-card">
+            <form method="post" class="wizard-form">
+                {% csrf_token %}
+
+                <div class="section-header">
+                    <div class="section-header-content">
+                        <h2 class="section-header-title">
+                            {% translate "Data source" %}
+                        </h2>
+                        <p class="section-header-description">
+                            {% if demo_mode %}
+                                {% translate "Select a demo dataset. Connection settings are managed by AskMyData." %}
+                            {% else %}
+                                {% translate "Enter the connection details for your PostgreSQL database." %}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-error">
+                            <p>{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if data_source_form.non_field_errors %}
+                    <div class="alert alert-error">
+                        {% for error in data_source_form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% include "components/data_source_fields.html" with form=data_source_form %}
+
+                <hr class="wizard-section-divider">
+
+                <div class="section-header">
+                    <div class="section-header-content">
+                        <h2 class="section-header-title">
+                            {% translate "Project info" %}
+                        </h2>
+                        <p class="section-header-description">
+                            {% translate "Give your project a name and an optional description." %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if project_form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ project_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% include "components/project_info_fields.html" with form=project_form %}
+
+                <div class="wizard-actions">
+                    <a href="{% url 'project-list' %}" class="btn btn-secondary">
+                        {% translate "Cancel" %}
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% translate "Test and continue" %}
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

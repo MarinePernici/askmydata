@@ -3,6 +3,7 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
@@ -15,10 +16,12 @@ from apps.projects.exceptions import (
     ArchivedProjectError,
     InvalidProjectStateError,
 )
+from apps.projects.forms import BusinessContextForm
 from apps.projects.models import Project
 from apps.projects.services import ProjectService
 from config.services import create_catalog_service
 
+from .business_context import resolve_business_context
 from .exceptions import (
     CatalogNotReadyError,
     CatalogScopeNotConfiguredError,
@@ -136,6 +139,7 @@ def catalog_scope(request, project_id):
             },
         )
 
+    demo_mode = settings.PUBLIC_DEMO_MODE
     service = CatalogScopeService()
 
     try:
@@ -147,55 +151,84 @@ def catalog_scope(request, project_id):
                 "The data source configuration is invalid. Configure the data source again."
             ),
         )
+
         return redirect(
             "data-source-configure",
             project_id=project.id,
         )
 
+    business_context = resolve_business_context(project)
+    error = None
+
     if request.method == "POST":
+        business_context_form = BusinessContextForm(request.POST)
+
+        selected_tables = set(
+            request.POST.getlist("tables"),
+        )
+
         selections = []
 
-        for value in request.POST.getlist("tables"):
-            schema, table = value.split(".", 1)
+        for value in sorted(selected_tables):
+            schema, separator, table = value.partition(".")
+
+            if not separator or not schema or not table:
+                error = _("Invalid table selection.")
+                break
 
             selections.append(
                 {
                     "schema": schema,
                     "table": table,
-                }
-            )
-
-        try:
-            service.save_selection(
-                project=project,
-                selections=selections,
-                available_tables=available_tables,
-            )
-        except InvalidCatalogScopeSelectionError as exc:
-            return render(
-                request,
-                "catalogs/scope.html",
-                {
-                    "project": project,
-                    "available_tables": available_tables,
-                    "data_source_missing": False,
-                    "error": str(exc),
-                    "creation_mode": True,
                 },
             )
 
-        return redirect(
-            "catalog-confirmation",
-            project_id=project.id,
+        context_is_valid = business_context_form.is_valid()
+
+        if error is None and context_is_valid:
+            try:
+                with transaction.atomic():
+                    service.save_selection(
+                        project=project,
+                        selections=selections,
+                        available_tables=available_tables,
+                    )
+
+                    if not demo_mode:
+                        project.business_context = business_context_form.cleaned_data[
+                            "business_context"
+                        ]
+
+                        project.save(
+                            update_fields=[
+                                "business_context",
+                                "updated_at",
+                            ],
+                        )
+
+            except InvalidCatalogScopeSelectionError as exc:
+                error = str(exc)
+
+            else:
+                return redirect(
+                    "catalog-confirmation",
+                    project_id=project.id,
+                )
+
+    else:
+        business_context_form = BusinessContextForm(
+            initial={
+                "business_context": project.business_context,
+            },
         )
 
-    try:
-        selected_tables = {
-            f"{selection['schema']}.{selection['table']}"
-            for selection in project.catalog_scope.selected_tables
-        }
-    except CatalogScope.DoesNotExist:
-        selected_tables = set()
+        try:
+            selected_tables = {
+                f"{selection['schema']}.{selection['table']}"
+                for selection in project.catalog_scope.selected_tables
+            }
+        except CatalogScope.DoesNotExist:
+            selected_tables = set()
 
     return render(
         request,
@@ -206,6 +239,10 @@ def catalog_scope(request, project_id):
             "selected_tables": selected_tables,
             "data_source_missing": False,
             "creation_mode": True,
+            "demo_mode": demo_mode,
+            "business_context_form": business_context_form,
+            "business_context": business_context,
+            "error": error,
         },
     )
 
@@ -262,6 +299,8 @@ def catalog_confirmation(request, project_id):
 
     available_tables_count = sum(len(tables) for tables in available_tables.values())
 
+    business_context = resolve_business_context(project)
+
     return render(
         request,
         "catalogs/confirmation.html",
@@ -272,6 +311,7 @@ def catalog_confirmation(request, project_id):
             "available_tables_count": available_tables_count,
             "creation_mode": True,
             "demo_mode": settings.PUBLIC_DEMO_MODE,
+            "business_context": business_context,
         },
     )
 

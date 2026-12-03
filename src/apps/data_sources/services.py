@@ -69,6 +69,54 @@ class DataSourceService:
 
         return is_connected
 
+    def resolve_connection_config(
+        self,
+        host: str = "",
+        port: int = 5432,
+        database: str = "",
+        username: str = "",
+        password: str = "",
+        demo_dataset_key: str | None = None,
+    ) -> PostgreSQLConnectionConfig:
+        if settings.PUBLIC_DEMO_MODE:
+            if not demo_dataset_key:
+                raise DataSourceConnectionError("A demo dataset must be selected.")
+
+            try:
+                connection = get_demo_dataset_connection(
+                    demo_dataset_key,
+                )
+            except ValueError as exc:
+                raise DataSourceConnectionError("Invalid demo dataset.") from exc
+
+            host = connection["host"]
+            port = connection["port"]
+            database = connection["database"]
+            username = connection["username"]
+            password = connection["password"]
+
+        return PostgreSQLConnectionConfig(
+            host=host,
+            port=port,
+            database=database,
+            user=username,
+            password=password,
+        )
+
+    def validate_connection(
+        self,
+        config: PostgreSQLConnectionConfig,
+    ) -> None:
+        connector = self._connector_class(config)
+
+        if not connector.test_connection():
+            raise DataSourceConnectionError("Unable to connect to the data source.")
+
+        if not connector.has_read_only_permissions():
+            raise DataSourceConnectionError(
+                "The database user must have read-only permissions."
+            )
+
     def configure(
         self,
         project: Project,
@@ -79,34 +127,41 @@ class DataSourceService:
         password: str,
         demo_dataset_key: str | None = None,
     ) -> DataSource:
-        if settings.PUBLIC_DEMO_MODE:
-            if not demo_dataset_key:
-                raise DataSourceConnectionError("A demo dataset must be selected.")
+        config = self.resolve_connection_config(
+            host=host,
+            port=port,
+            database=database,
+            username=username,
+            password=password,
+            demo_dataset_key=demo_dataset_key,
+        )
 
-            try:
-                connection = get_demo_dataset_connection(demo_dataset_key)
-            except ValueError as exc:
-                raise DataSourceConnectionError("Invalid demo dataset.") from exc
+        return self._persist_configuration(
+            project=project,
+            config=config,
+            demo_dataset_key=demo_dataset_key,
+        )
 
-            host = connection["host"]
-            port = connection["port"]
-            database = connection["database"]
-            username = connection["username"]
-            password = connection["password"]
-        else:
+    def _persist_configuration(
+        self,
+        project: Project,
+        config: PostgreSQLConnectionConfig,
+        demo_dataset_key: str | None = None,
+    ) -> DataSource:
+        if not settings.PUBLIC_DEMO_MODE:
             demo_dataset_key = None
 
         data_source, _ = DataSource.objects.get_or_create(
             project=project,
         )
 
-        data_source.host = host
-        data_source.port = port
-        data_source.database = database
-        data_source.username = username
+        data_source.host = config.host
+        data_source.port = config.port
+        data_source.database = config.database
+        data_source.username = config.user
         data_source.demo_dataset_key = demo_dataset_key
         data_source.connection_status = DataSource.ConnectionStatus.NOT_TESTED
-        data_source.set_password(password)
+        data_source.set_password(config.password)
 
         data_source.save(
             update_fields=[
@@ -126,56 +181,16 @@ class DataSourceService:
 
         return data_source
 
-    def configure_and_test(
+    def persist_validated_connection(
         self,
         project: Project,
-        host: str,
-        port: int,
-        database: str,
-        username: str,
-        password: str,
+        config: PostgreSQLConnectionConfig,
         demo_dataset_key: str | None = None,
     ) -> DataSource:
-        if settings.PUBLIC_DEMO_MODE:
-            if not demo_dataset_key:
-                raise DataSourceConnectionError("A demo dataset must be selected.")
-
-            try:
-                connection = get_demo_dataset_connection(demo_dataset_key)
-            except ValueError as exc:
-                raise DataSourceConnectionError("Invalid demo dataset.") from exc
-
-            host = connection["host"]
-            port = connection["port"]
-            database = connection["database"]
-            username = connection["username"]
-            password = connection["password"]
-
-        config = PostgreSQLConnectionConfig(
-            host=host,
-            port=port,
-            database=database,
-            user=username,
-            password=password,
-        )
-
-        connector = self._connector_class(config)
-
-        if not connector.test_connection():
-            raise DataSourceConnectionError("Unable to connect to the data source.")
-
-        if not connector.has_read_only_permissions():
-            raise DataSourceConnectionError(
-                "The database user must have read-only permissions."
-            )
-
-        data_source = self.configure(
+        """Persist a server-resolved, previously validated connection."""
+        data_source = self._persist_configuration(
             project=project,
-            host=host,
-            port=port,
-            database=database,
-            username=username,
-            password=password,
+            config=config,
             demo_dataset_key=demo_dataset_key,
         )
 
@@ -200,3 +215,46 @@ class DataSourceService:
         )
 
         return data_source
+
+    def configure_and_test(
+        self,
+        project: Project,
+        host: str,
+        port: int,
+        database: str,
+        username: str,
+        password: str,
+        demo_dataset_key: str | None = None,
+    ) -> DataSource:
+        config = self.resolve_connection_config(
+            host=host,
+            port=port,
+            database=database,
+            username=username,
+            password=password,
+            demo_dataset_key=demo_dataset_key,
+        )
+
+        self.validate_connection(config)
+
+        return self.persist_validated_connection(
+            project=project,
+            config=config,
+            demo_dataset_key=demo_dataset_key,
+        )
+
+    def has_source_changed(
+        self,
+        data_source: DataSource,
+        config: PostgreSQLConnectionConfig,
+        demo_dataset_key: str | None = None,
+    ) -> bool:
+        if settings.PUBLIC_DEMO_MODE:
+            return data_source.demo_dataset_key != demo_dataset_key
+
+        return (
+            data_source.host != config.host
+            or data_source.port != config.port
+            or data_source.database != config.database
+            or data_source.username != config.user
+        )

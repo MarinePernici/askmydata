@@ -1,0 +1,21 @@
+{% load i18n %}
+
+<div class="form-field">
+    <label for="id_demo_business_context" class="form-label">
+        {% translate "Business context" %}
+    </label>
+
+    <textarea
+        id="id_demo_business_context"
+        class="form-textarea"
+        rows="6"
+        aria-describedby="demo-business-context-help"
+        readonly
+    >{{ business_context }}</textarea>
+
+    <div id="demo-business-context-help" class="text-secondary">
+        <p>
+            {% translate "The business context is predefined for this demo dataset and cannot be modified." %}
+        </p>
+    </div>
+</div>

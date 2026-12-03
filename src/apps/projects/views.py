@@ -1,19 +1,36 @@
+import logging
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 
 from apps.authentication.exceptions import UsageLimitExceededError
 from apps.authentication.usage_limits import UsageLimitService
+from apps.catalogs.business_context import resolve_business_context
+from apps.data_sources.error_messages import get_safe_interface_error_message
+from apps.data_sources.exceptions import DataSourceConnectionError
+from apps.data_sources.forms import (
+    DataSourceForm,
+    DemoDataSourceForm,
+    get_connection_parameters,
+)
+from apps.data_sources.models import DataSource
+from apps.data_sources.services import DataSourceService
 
 from .exceptions import (
     ArchivedProjectError,
     InvalidProjectStateError,
 )
-from .forms import ProjectForm
+from .forms import ProjectForm, ProjectInfoForm
 from .models import Project
 from .services import ProjectService
+
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -62,99 +79,104 @@ def project_list(request):
 
 @login_required
 def project_create(request):
-    if request.method == "POST":
-        form = ProjectForm(request.POST)
+    demo_mode = settings.PUBLIC_DEMO_MODE
 
-        if form.is_valid():
+    data_source_form_class = DemoDataSourceForm if demo_mode else DataSourceForm
+
+    if request.method == "POST":
+        project_form = ProjectInfoForm(request.POST)
+        data_source_form = data_source_form_class(request.POST)
+
+        project_is_valid = project_form.is_valid()
+        data_source_is_valid = data_source_form.is_valid()
+
+        if project_is_valid and data_source_is_valid:
+            usage_service = UsageLimitService()
+            project_service = ProjectService()
+            data_source_service = DataSourceService()
+
             try:
+                usage_service.ensure_project_creation_allowed(
+                    request.user,
+                )
+
+                connection_parameters = get_connection_parameters(
+                    data_source_form,
+                )
+
+                config = data_source_service.resolve_connection_config(
+                    **connection_parameters,
+                )
+
+                data_source_service.validate_connection(config)
+
                 with transaction.atomic():
                     owner = (
                         get_user_model()
                         .objects.select_for_update()
-                        .get(
-                            pk=request.user.pk,
-                        )
+                        .get(pk=request.user.pk)
                     )
 
-                    UsageLimitService().ensure_project_creation_allowed(
+                    usage_service.ensure_project_creation_allowed(
                         owner,
                     )
 
-                    project = ProjectService().create(
+                    project = project_service.create(
                         owner=owner,
-                        name=form.cleaned_data["name"],
-                        description=form.cleaned_data["description"],
+                        name=project_form.cleaned_data["name"],
+                        description=project_form.cleaned_data["description"],
+                    )
+
+                    data_source_service.persist_validated_connection(
+                        project=project,
+                        config=config,
+                        demo_dataset_key=connection_parameters.get(
+                            "demo_dataset_key",
+                        ),
                     )
 
             except UsageLimitExceededError as exc:
-                form.add_error(None, str(exc))
+                project_form.add_error(None, str(exc))
+
+            except ImproperlyConfigured:
+                if not demo_mode:
+                    raise
+                logger.exception(
+                    "Demo dataset configuration is incomplete.",
+                    extra={
+                        "event": "demo_dataset.configuration_error",
+                    },
+                )
+
+                data_source_form.add_error(
+                    None,
+                    _("The selected demo dataset is temporarily unavailable."),
+                )
+
+            except DataSourceConnectionError as exc:
+                data_source_form.add_error(
+                    None,
+                    get_safe_interface_error_message(exc),
+                )
 
             else:
                 return redirect(
-                    "data-source-configure",
+                    "catalog-scope",
                     project_id=project.id,
                 )
+
     else:
-        form = ProjectForm()
+        project_form = ProjectInfoForm()
+        data_source_form = data_source_form_class()
 
     return render(
         request,
-        "projects/project_create.html",
+        "projects/project_setup.html",
         {
-            "form": form,
+            "project_form": project_form,
+            "data_source_form": data_source_form,
             "creation_mode": True,
-        },
-    )
-
-
-@login_required
-def project_setup_info(request, project_id):
-    service = ProjectService()
-
-    try:
-        project = service.get_for_user(
-            project_id=project_id,
-            user=request.user,
-        )
-    except Project.DoesNotExist:
-        raise Http404
-
-    try:
-        service.ensure_setup_incomplete(project)
-    except InvalidProjectStateError:
-        return redirect(
-            "project-detail",
-            project_id=project.id,
-        )
-
-    if request.method == "POST":
-        form = ProjectForm(request.POST)
-
-        if form.is_valid():
-            service.update(
-                project=project,
-                name=form.cleaned_data["name"],
-                description=form.cleaned_data["description"],
-            )
-
-            return redirect(
-                "data-source-configure",
-                project_id=project.id,
-            )
-    else:
-        form = ProjectForm(
-            initial={
-                "name": project.name,
-                "description": project.description,
-            }
-        )
-
-    return render(
-        request,
-        "projects/project_create.html",
-        {
-            "project": project,
-            "form": form,
+            "demo_mode": demo_mode,
         },
     )
 
@@ -203,6 +225,9 @@ def project_update(request, project_id):
                 project=project,
                 name=form.cleaned_data["name"],
                 description=form.cleaned_data["description"],
+                business_context=form.cleaned_data.get(
+                    "business_context",
+                ),
             )
 
             return redirect(
@@ -215,8 +240,18 @@ def project_update(request, project_id):
             initial={
                 "name": project.name,
                 "description": project.description,
+                "business_context": project.business_context,
             }
         )
+
+    demo_mode = settings.PUBLIC_DEMO_MODE
+    business_context = ""
+
+    if demo_mode:
+        try:
+            business_context = resolve_business_context(project)
+        except (DataSource.DoesNotExist, ValueError):
+            business_context = ""
 
     return render(
         request,
@@ -224,6 +259,8 @@ def project_update(request, project_id):
         {
             "project": project,
             "form": form,
+            "demo_mode": demo_mode,
+            "business_context": business_context,
         },
     )
 

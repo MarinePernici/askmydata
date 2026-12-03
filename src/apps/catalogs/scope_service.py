@@ -1,3 +1,5 @@
+from django.utils.translation import gettext
+
 from apps.data_sources.models import DataSource
 from connectors.postgresql import PostgreSQLConnector
 
@@ -50,10 +52,12 @@ class CatalogScopeService:
         }
 
         if not selected:
-            raise InvalidCatalogScopeSelectionError("Select at least one table.")
+            raise InvalidCatalogScopeSelectionError(
+                gettext("Select at least one table.")
+            )
 
         if not selected.issubset(allowed):
-            raise InvalidCatalogScopeSelectionError("Invalid table selection.")
+            raise InvalidCatalogScopeSelectionError(gettext("Invalid table selection."))
 
         catalog_scope, _ = CatalogScope.objects.update_or_create(
             project=project,
