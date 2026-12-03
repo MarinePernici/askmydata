@@ -318,7 +318,7 @@ URL-encoded in connection URLs.
 The default model is:
 
 ```dotenv
-LLM_MODEL=gpt-5-mini
+LLM_MODEL=gpt-6-luna
 ```
 
 A valid API key is required for LLM-powered operations.

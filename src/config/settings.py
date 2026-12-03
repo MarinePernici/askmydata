@@ -45,7 +45,7 @@ except ValueError as exc:
     ) from exc
 
 OPENAI_API_KEY = env("OPENAI_API_KEY")
-LLM_MODEL = env("LLM_MODEL", default="gpt-5-mini")
+LLM_MODEL = env("LLM_MODEL", default="gpt-6-luna")
 
 # OpenTelemetry
 OTEL_ENABLED = env("OTEL_ENABLED")

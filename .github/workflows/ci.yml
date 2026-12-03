@@ -33,7 +33,7 @@ jobs:
       DJANGO_DEBUG: "False"
       DATASOURCE_ENCRYPTION_KEY: "w4JgppNCTHiHJkE1dBzLpuOSEHgUqwwXrqLM8Rrw6Vo="
       OPENAI_API_KEY: ci-test-openai-key
-      LLM_MODEL: gpt-5-mini
+      LLM_MODEL: gpt-6-luna
 
       DATABASE_URL: postgresql://askmydata:askmydata@localhost:5432/askmydata
 

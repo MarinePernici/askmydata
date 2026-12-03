@@ -14,7 +14,7 @@ class FakeResponses:
 
         return SimpleNamespace(
             output_text="SELECT COUNT(*) FROM sales.orders;",
-            model="gpt-5-mini",
+            model="gpt-6-luna",
             usage=SimpleNamespace(
                 input_tokens=120,
                 output_tokens=30,
@@ -31,7 +31,7 @@ class OpenAIProviderTests(unittest.TestCase):
     def test_generate_returns_llm_response(self):
         provider = OpenAIProvider(
             api_key="test-key",
-            model="gpt-5-mini",
+            model="gpt-6-luna",
             client=FakeOpenAIClient(),
         )
 
@@ -48,7 +48,7 @@ class OpenAIProviderTests(unittest.TestCase):
             response.content,
             "SELECT COUNT(*) FROM sales.orders;",
         )
-        self.assertEqual(response.usage.model, "gpt-5-mini")
+        self.assertEqual(response.usage.model, "gpt-6-luna")
         self.assertEqual(response.usage.prompt_tokens, 120)
         self.assertEqual(response.usage.completion_tokens, 30)
 
@@ -57,7 +57,7 @@ class OpenAIProviderTests(unittest.TestCase):
 
         provider = OpenAIProvider(
             api_key="test-key",
-            model="gpt-5-mini",
+            model="gpt-6-luna",
             client=client,
         )
 
@@ -77,7 +77,7 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertEqual(
             client.responses.last_request,
             {
-                "model": "gpt-5-mini",
+                "model": "gpt-6-luna",
                 "input": [
                     {
                         "role": "system",
@@ -95,13 +95,13 @@ class OpenAIProviderTests(unittest.TestCase):
         client = FakeOpenAIClient()
         client.responses.create = lambda **kwargs: SimpleNamespace(
             output_text="SELECT 1;",
-            model="gpt-5-mini",
+            model="gpt-6-luna",
             usage=None,
         )
 
         provider = OpenAIProvider(
             api_key="test-key",
-            model="gpt-5-mini",
+            model="gpt-6-luna",
             client=client,
         )
 
@@ -114,6 +114,6 @@ class OpenAIProviderTests(unittest.TestCase):
             ]
         )
 
-        self.assertEqual(response.usage.model, "gpt-5-mini")
+        self.assertEqual(response.usage.model, "gpt-6-luna")
         self.assertIsNone(response.usage.prompt_tokens)
         self.assertIsNone(response.usage.completion_tokens)
