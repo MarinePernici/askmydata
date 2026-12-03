@@ -290,6 +290,10 @@ to prevent concurrent requests from exceeding the configured quota.
 Usage reservations are not reversed when subsequent execution
 fails.
 
+Superusers are exempt from project and daily usage quotas,
+while daily usage tracking and question length validation
+remain active in Public Demo mode.
+
 The service does not invoke external data sources or LLM providers.
 
 All usage limit operations are inactive outside Public Demo mode.

@@ -12,10 +12,10 @@ from apps.projects.models import Project
 
 
 class UsageLimitService:
-    """Enforce resource usage limits in Public Demo mode."""
+    """Track resource usage and enforce Public Demo quotas for non-superusers."""
 
     def ensure_project_creation_allowed(self, user) -> None:
-        if not settings.PUBLIC_DEMO_MODE:
+        if not settings.PUBLIC_DEMO_MODE or user.is_superuser:
             return
 
         project_count = Project.objects.filter(
@@ -76,10 +76,14 @@ class UsageLimitService:
             date=timezone.localdate(),
         )
 
-        updated = DailyUsage.objects.filter(
-            pk=usage.pk,
-            **{f"{counter}__lt": limit},
-        ).update(
+        queryset = DailyUsage.objects.filter(pk=usage.pk)
+
+        if not user.is_superuser:
+            queryset = queryset.filter(
+                **{f"{counter}__lt": limit},
+            )
+
+        updated = queryset.update(
             **{counter: F(counter) + 1},
         )
 

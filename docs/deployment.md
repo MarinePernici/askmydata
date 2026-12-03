@@ -402,6 +402,10 @@ resource protection in Public Demo mode:
 | `DEMO_MAX_DAILY_CATALOG_BUILDS` | `10` | Maximum daily catalog generation and regeneration attempts per user |
 | `DEMO_MAX_QUESTION_LENGTH` | `2000` | Maximum question length in characters |
 
+Superusers are exempt from project and daily usage quotas.
+Their usage remains tracked, and the maximum question length
+and all security restrictions still apply.
+
 The default configuration is:
 
 ```dotenv

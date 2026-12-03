@@ -32,6 +32,15 @@ class UsageLimitServiceTests(TestCase):
             username="otheruser",
             password="test-password",
         )
+        cls.superuser = get_user_model().objects.create_superuser(
+            username="superuser",
+            password="test-password",
+        )
+        cls.staff_user = get_user_model().objects.create_user(
+            username="staffuser",
+            password="test-password",
+            is_staff=True,
+        )
 
     def setUp(self):
         self.service = UsageLimitService()
@@ -236,3 +245,60 @@ class UsageLimitServiceTests(TestCase):
         self.assertFalse(
             DailyUsage.objects.filter(user=self.user).exists(),
         )
+
+    def test_superuser_can_create_projects_above_limit(self):
+        for index in range(3):
+            Project.objects.create(
+                owner=self.superuser,
+                name=f"Project {index}",
+            )
+
+        self.service.ensure_project_creation_allowed(self.superuser)
+
+    def test_superuser_can_reserve_questions_above_daily_limit(self):
+        for _ in range(5):
+            self.service.reserve_question(self.superuser)
+
+        usage = DailyUsage.objects.get(
+            user=self.superuser,
+            date=timezone.localdate(),
+        )
+
+        self.assertEqual(usage.question_count, 5)
+        self.assertEqual(usage.catalog_count, 0)
+
+    def test_superuser_can_reserve_catalog_builds_above_daily_limit(self):
+        for _ in range(4):
+            self.service.reserve_catalog_build(self.superuser)
+
+        usage = DailyUsage.objects.get(
+            user=self.superuser,
+            date=timezone.localdate(),
+        )
+
+        self.assertEqual(usage.catalog_count, 4)
+        self.assertEqual(usage.question_count, 0)
+
+    def test_staff_user_is_subject_to_project_limit(self):
+        for index in range(2):
+            Project.objects.create(
+                owner=self.staff_user,
+                name=f"Project {index}",
+            )
+
+        with self.assertRaises(UsageLimitExceededError):
+            self.service.ensure_project_creation_allowed(self.staff_user)
+
+    def test_staff_user_is_subject_to_daily_question_limit(self):
+        for _ in range(3):
+            self.service.reserve_question(self.staff_user)
+
+        with self.assertRaises(UsageLimitExceededError):
+            self.service.reserve_question(self.staff_user)
+
+    def test_staff_user_is_subject_to_daily_catalog_limit(self):
+        for _ in range(2):
+            self.service.reserve_catalog_build(self.staff_user)
+
+        with self.assertRaises(UsageLimitExceededError):
+            self.service.reserve_catalog_build(self.staff_user)
