@@ -18,10 +18,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from .views import favicon, health_live, health_ready, landing
+from .views import demo_datasets, favicon, health_live, health_ready, landing
 
 urlpatterns = [
     path("", landing, name="landing"),
+    path("datasets/", demo_datasets, name="demo-datasets"),
     path("favicon.ico", favicon, name="favicon"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("health/live/", health_live, name="health-live"),

@@ -31,6 +31,12 @@
         </div>
     </header>
 
+    {% if messages %}
+        <div class="project-list-messages">
+            {% include "components/messages.html" %}
+        </div>
+    {% endif %}
+
     {% if projects %}
         <div class="project-sections">
             {% if active_projects %}

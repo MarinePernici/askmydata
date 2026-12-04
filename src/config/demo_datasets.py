@@ -82,7 +82,15 @@ DEMO_DATASETS = {
             "men's doubles (MD), women's doubles (WD), "
             "and mixed doubles (XD). "
             "Badminton is the overall domain of the dataset, "
-            "not a discipline or a value requiring a filter."
+            "not a discipline or a value requiring a filter. "
+            "Player nationalities and countries of representation "
+            "are not available in the dataset. "
+            "Country information refers to tournament locations, "
+            "not player nationalities. "
+            "Statistics by player nationality or country of "
+            "representation cannot be calculated from this dataset. "
+            "Player nationalities must not be inferred from player names, "
+            "tournament locations or external knowledge."
         ),
     ),
 }

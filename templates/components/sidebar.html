@@ -34,6 +34,29 @@
 
         <span>{% translate "Projects" %}</span>
     </a>
+    {% if public_demo_mode and request.user.is_authenticated %}
+        <a
+            href="{% url 'demo-datasets' %}"
+            class="nav-item{% if request.resolver_match.url_name == 'demo-datasets' %} nav-item-active{% endif %}"
+            {% if request.resolver_match.url_name == 'demo-datasets' %}aria-current="page"{% endif %}
+        >
+            <span class="nav-item-icon" aria-hidden="true">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5" />
+                    <path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3" />
+                </svg>
+            </span>
+
+            <span>{% translate "Datasets" %}</span>
+        </a>
+    {% endif %}
 </nav>
 
 {% if project and not creation_mode %}

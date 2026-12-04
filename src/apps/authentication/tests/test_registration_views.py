@@ -104,7 +104,25 @@ class InvitationRegistrationViewTests(TestCase):
             str(self.client.session["_auth_user_id"]),
             str(user.pk),
         )
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(
+            response,
+            reverse("project-list"),
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.get(reverse("project-list"))
+
+        self.assertContains(response, "Your account has been created.")
+        self.assertContains(response, 'class="alert alert-success"')
+        self.assertTemplateUsed(response, "components/messages.html")
+
+        response = self.client.get(reverse("project-list"))
+
+        self.assertNotContains(response, "Your account has been created.")
+
+        response = self.client.get(reverse("project-create"))
+
+        self.assertNotContains(response, "Your account has been created.")
 
     def test_accepted_invitation_cannot_be_reused(self):
         invitation, token = InvitationService().create(email="alice@example.com")
@@ -161,6 +179,9 @@ class InvitationRegistrationViewTests(TestCase):
         )
         self.assertContains(response, 'name="password2"')
         self.assertTrue(response.context["form"].errors)
+        self.assertNotContains(response, "StrongPassword2026!")
+        self.assertNotContains(response, "DifferentPassword2026!")
+        self.assertContains(response, 'autocomplete="new-password"')
 
         self.assertFalse(get_user_model().objects.filter(username="alice").exists())
 

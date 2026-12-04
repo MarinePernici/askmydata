@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% translate "Request access" %} · AskMyData</title>
+    <title>{% translate "Request demo access" %} · AskMyData</title>
 
     {% include "components/favicon.html" %}
 
@@ -33,14 +33,14 @@
             <section class="card auth-card access-request-card">
                 <header class="auth-header">
                     <h1 class="auth-title">
-                        {% translate "Request access" %}
+                        {% translate "Request demo access" %}
                     </h1>
 
                     <p class="auth-description">
                         {% blocktranslate trimmed %}
-                            Tell us a little about yourself and why you would
-                            like to try AskMyData. Requests are reviewed
-                            before an invitation is issued.
+                            Discover AskMyData through its free, invitation-only demo.
+                            Tell us a little about yourself and why you would like
+                            to explore the application.
                         {% endblocktranslate %}
                     </p>
                 </header>
@@ -50,35 +50,101 @@
                         <section>
                             <h2>{% translate "What can you do in the demo?" %}</h2>
 
-                            <p>
-                                {% blocktranslate trimmed %}
-                                    Explore AskMyData using preconfigured datasets.
-                                {% endblocktranslate %}
-                            </p>
-
                             <ul class="demo-feature-list">
-                                <li>{% translate "Create a project using a preconfigured data source." %}</li>
+                                <li>{% translate "Create projects using preconfigured datasets." %}</li>
+                                <li>{% translate "Explore database schemas and knowledge catalogs." %}</li>
                                 <li>{% translate "Choose which tables to explore." %}</li>
-                                <li>{% translate "Ask questions in natural language and explore the results." %}</li>
-                                <li>{% translate "View generated SQL in Developer Mode." %}</li>
-                                <li>{% translate "Review your conversation history." %}</li>
+                                <li>{% translate "Ask questions in natural language and refine them through conversation." %}</li>
+                                <li>{% translate "Inspect generated SQL and execution steps in Developer Mode." %}</li>
+                                <li>{% translate "Save and revisit your conversations." %}</li>
                             </ul>
                         </section>
 
                         <section>
-                            <h2>{% translate "Demo limitations" %}</h2>
+                            <h2>{% translate "Available datasets" %}</h2>
+
+                            <ul class="demo-dataset-list">
+                                <li>
+                                    <strong>Pagila</strong>
+                                    — {% translate "Film rental analytics" %}
+                                </li>
+                                <li>
+                                    <strong>Olist</strong>
+                                    — {% translate "E-commerce analytics" %}
+                                </li>
+                                <li>
+                                    <strong>Badminton</strong>
+                                    — {% translate "Sports analytics" %}
+                                </li>
+                                <li>
+                                    <strong>EEG</strong>
+                                    — {% translate "Synthetic neuroscience data" %}
+                                </li>
+                            </ul>
+
+                            <p>
+                                {% blocktranslate trimmed %}
+                                    Dataset descriptions and example questions
+                                    are available within the application.
+                                {% endblocktranslate %}
+                            </p>
+                        </section>
+
+                        <section>
+                            <h2>{% translate "Demo usage limits" %}</h2>
+
+                            <dl class="demo-usage-limits">
+                                <div>
+                                    <dt>{% translate "Projects per user" %}</dt>
+                                    <dd>{{ demo_limits.max_projects }}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>{% translate "Questions per day" %}</dt>
+                                    <dd>{{ demo_limits.daily_questions }}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>{% translate "Catalog builds per day" %}</dt>
+                                    <dd>{{ demo_limits.daily_catalog_builds }}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>{% translate "Characters per question" %}</dt>
+                                    <dd>{{ demo_limits.max_question_length }}</dd>
+                                </div>
+                            </dl>
+
+                            <p>
+                                {% translate "Usage limits help keep the demo available to everyone." %}
+                            </p>
+                        </section>
+
+                        <section>
+                            <h2>{% translate "Important information" %}</h2>
 
                             <ul>
-                                <li>{% translate "Access is granted by invitation." %}</li>
                                 <li>{% translate "Only preconfigured data sources are available." %}</li>
                                 <li>{% translate "Queries are restricted to read-only operations." %}</li>
-                                <li>{% translate "Usage limits apply to keep the demo available to everyone." %}</li>
+                                <li>{% translate "AI-generated answers may contain errors and should be verified." %}</li>
+                                <li>{% translate "Do not include personal or confidential information in your questions." %}</li>
                             </ul>
                         </section>
                     </div>
 
                     <form method="post" class="auth-form access-request-form">
                         {% csrf_token %}
+                        <div class="access-request-introduction">
+                            <h2>{% translate "How to get access" %}</h2>
+
+                            <p>
+                                {% blocktranslate trimmed %}
+                                    Access requests are reviewed manually.
+                                    If your request is approved, you will receive
+                                    an invitation to create your account.
+                                {% endblocktranslate %}
+                            </p>
+                        </div>
 
                         {% if form.non_field_errors %}
                             <div class="alert alert-error">
@@ -127,12 +193,38 @@
                             </div>
                         {% endfor %}
 
+                        <div class="access-request-privacy">
+                            <p>
+                                {% blocktranslate trimmed %}
+                                    The information provided in this form is used
+                                    to review your access request and manage
+                                    your access to AskMyData.
+                                {% endblocktranslate %}
+                            </p>
+
+                            {% if contact_email %}
+                                <p>
+                                    {% translate "For questions about your personal data, contact:" %}
+                                    <a href="mailto:{{ contact_email }}">
+                                        {{ contact_email }}
+                                    </a>
+                                </p>
+                            {% endif %}
+                        </div>
+
                         <button
                             type="submit"
                             class="btn btn-primary auth-submit"
                         >
                             {% translate "Submit request" %}
                         </button>
+
+                        <p class="access-request-sign-in">
+                            {% translate "Already have an account?" %}
+                            <a href="{% url 'login' %}">
+                                {% translate "Sign in" %}
+                            </a>
+                        </p>
                     </form>
                 </div>
             </section>

@@ -18,13 +18,7 @@
 
         <section class="card wizard-card">
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-error">
-                        <p>{{ message }}</p>
-                    </div>
-                {% endfor %}
-            {% endif %}
+            {% include "components/messages.html" %}
 
             {% if error %}
                 <div class="alert alert-error">

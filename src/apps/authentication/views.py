@@ -2,9 +2,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.utils import translation
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -36,12 +37,22 @@ def set_interface_language(request):
         preferences, _ = UserPreferences.objects.get_or_create(
             user=request.user,
         )
+
         preferences.language = language
         preferences.save(update_fields=["language"])
 
     translation.activate(language)
 
-    response = redirect(request.POST.get("next") or "/")
+    next_url = request.POST.get("next") or "/"
+
+    if not url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = "/"
+
+    response = HttpResponseRedirect(next_url)
     response.set_cookie(
         settings.LANGUAGE_COOKIE_NAME,
         language,
@@ -107,6 +118,9 @@ def user_preferences(request):
 
 
 def request_access(request):
+    if not settings.PUBLIC_DEMO_MODE:
+        raise Http404
+
     if request.method == "POST":
         form = AccessRequestForm(request.POST)
 
@@ -136,11 +150,22 @@ def request_access(request):
     return render(
         request,
         "authentication/request_access.html",
-        {"form": form},
+        {
+            "form": form,
+            "demo_limits": {
+                "max_projects": settings.DEMO_MAX_PROJECTS_PER_USER,
+                "daily_questions": settings.DEMO_MAX_DAILY_QUESTIONS,
+                "daily_catalog_builds": settings.DEMO_MAX_DAILY_CATALOG_BUILDS,
+                "max_question_length": settings.DEMO_MAX_QUESTION_LENGTH,
+            },
+        },
     )
 
 
 def access_request_success(request):
+    if not settings.PUBLIC_DEMO_MODE:
+        raise Http404
+
     return render(
         request,
         "authentication/access_request_success.html",

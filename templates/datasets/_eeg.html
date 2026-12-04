@@ -1,0 +1,156 @@
+{% load i18n %}
+
+<header class="dataset-heading">
+    <h2>EEG</h2>
+
+    <p class="dataset-domain">
+        {% translate "Neuroscience & healthcare" %}
+    </p>
+
+    <p class="dataset-description">
+        {% translate "Explore synthetic electroencephalography (EEG) data combining participant characteristics, evaluation records and electrophysiological measurements." %}
+    </p>
+</header>
+
+<dl class="dataset-stats">
+    <div class="dataset-stat">
+        <dt>{% translate "Participants" %}</dt>
+        <dd>100</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Evaluations" %}</dt>
+        <dd>227</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Tables" %}</dt>
+        <dd>6</dd>
+    </div>
+</dl>
+
+<section class="dataset-section">
+    <h3>{% translate "What can you explore?" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "Demographic and clinical characteristics" %}
+        </li>
+        <li>
+            {% translate "Diagnostic categories and evaluation activity" %}
+        </li>
+        <li>
+            {% translate "Alpha peak and power spectral density measurements" %}
+        </li>
+        <li>
+            {% translate "Relationships between participant characteristics and EEG measurements" %}
+        </li>
+    </ul>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Data overview" %}</h3>
+
+    <p class="text-secondary">
+        {% translate "The dataset combines participant characteristics, evaluation records and EEG measurements across six related tables." %}
+    </p>
+
+    <div class="dataset-table-wrapper">
+        <table class="dataset-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Table" %}</th>
+                    <th scope="col">{% translate "Content" %}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <th scope="row"><code>users</code></th>
+                    <td>{% translate "Participant characteristics" %}</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>evaluations</code></th>
+                    <td>{% translate "Evaluation records and dates" %}</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>diagnostics</code></th>
+                    <td>{% translate "Diagnostic categories" %}</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>schoollevels</code></th>
+                    <td>{% translate "Educational levels" %}</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>alpha_peak</code></th>
+                    <td>{% translate "Alpha peak measurements by electrode and value type" %}</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>power_spectral_density</code></th>
+                    <td>{% translate "Spectral power measurements by electrode and frequency" %}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Try these questions" %}</h3>
+
+    {% translate "Basic" as basic_level %}
+    {% translate "Intermediate" as intermediate_level %}
+    {% translate "Advanced" as advanced_level %}
+    {% translate "Conversational" as conversational_level %}
+    {% translate "Follow-up" as follow_up_level %}
+
+    <div class="dataset-questions">
+        {% translate "How many participants are included in the dataset?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "What is the distribution of participants by gender?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "How many evaluations have been performed for each diagnostic category, including participants without a diagnosis?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "Which participants have undergone the most evaluations?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "What is the average alpha peak value by electrode and value type?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        {% translate "How does average power spectral density vary across frequencies and electrodes?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        <div class="dataset-question-group">
+            {% translate "What is the distribution of participants by diagnostic category?" as question %}
+            {% include "components/dataset_question.html" with level=conversational_level question=question only %}
+
+            {% translate "And how many evaluations were performed for each category?" as question %}
+            {% include "components/dataset_question.html" with level=follow_up_level question=question only %}
+        </div>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Good to know" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "A participant can have multiple evaluations." %}
+        </li>
+        <li>
+            {% translate "EEG measurements are associated with electrodes and measurement types." %}
+        </li>
+        <li>
+            {% translate "All data is synthetic and must not be used to draw clinical or scientific conclusions." %}
+        </li>
+    </ul>
+</section>
+
+<footer class="dataset-source">
+    <p>
+        <strong>{% translate "Source" %}:</strong>
+        {% translate "Synthetic dataset created for AskMyData." %}
+    </p>
+</footer>

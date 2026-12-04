@@ -139,6 +139,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.projects.context_processors.sidebar_projects",
+                "config.context_processors.public_demo_mode",
+                "config.context_processors.contact_information",
             ],
         },
     },
@@ -222,6 +224,8 @@ MAILERS = {
 # Automated email delivery is intentionally disabled in the current
 # application scope. Invitation links are shared manually.
 SILENCED_SYSTEM_CHECKS = ["mail.E001"]
+
+CONTACT_EMAIL = env("CONTACT_EMAIL", default="")
 
 # Authentication
 

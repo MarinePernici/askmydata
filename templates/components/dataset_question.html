@@ -1,0 +1,38 @@
+{% load i18n %}
+
+<div class="dataset-question">
+    <div class="dataset-question-content">
+        {% if level %}
+            <span class="dataset-question-level">{{ level }}</span>
+        {% endif %}
+
+        <p data-dataset-question-text>{{ question }}</p>
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-secondary btn-with-icon dataset-copy-button"
+        data-dataset-copy
+        data-copied-label="{% translate 'Copied' %}"
+        data-copy-error-label="{% translate 'Unable to copy' %}"
+        aria-label="{% translate 'Copy question' %}"
+        hidden
+    >
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <rect width="14" height="14" x="8" y="8" rx="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+
+        <span data-dataset-copy-label aria-live="polite">
+            {% translate "Copy" %}
+        </span>
+    </button>
+</div>

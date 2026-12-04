@@ -17,13 +17,7 @@
     <div class="catalog-summary-header">
         <h2>{% translate "Catalog status" %}</h2>
     </div>
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-error">
-                <p>{{ message }}</p>
-            </div>
-        {% endfor %}
-    {% endif %}
+    {% include "components/messages.html" %}
 
     <div class="catalog-status-row">
         <div class="catalog-status">

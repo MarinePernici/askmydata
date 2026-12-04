@@ -1,0 +1,236 @@
+{% load i18n %}
+
+<header class="dataset-heading">
+    <h2>Badminton</h2>
+
+    <p class="dataset-domain">
+        {% translate "International sports analytics" %}
+    </p>
+
+    <p class="dataset-description">
+        {% translate "Explore historical international badminton competitions through tournament information, player performances, match results and individual game scores." %}
+    </p>
+</header>
+
+<dl class="dataset-stats">
+    <div class="dataset-stat">
+        <dt>{% translate "Matches" %}</dt>
+        <dd>105,147</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Games" %}</dt>
+        <dd>242,009</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Coverage" %}</dt>
+        <dd>{% translate "2007 – July 2026" %}</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Tables" %}</dt>
+        <dd>13</dd>
+    </div>
+</dl>
+
+<section class="dataset-section">
+    <h3>{% translate "What can you explore?" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "Player and pair performances" %}
+        </li>
+        <li>
+            {% translate "Match statistics and game scores" %}
+        </li>
+        <li>
+            {% translate "Tournament categories and competition rounds" %}
+        </li>
+        <li>
+            {% translate "Historical trends across disciplines" %}
+        </li>
+    </ul>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Data overview" %}</h3>
+
+    <p class="text-secondary">
+        {% translate "The dataset connects tournaments, players, pairs and match results with detailed competition and scoring information." %}
+    </p>
+
+    <div class="dataset-table-wrapper">
+        <table class="dataset-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Data entities" %}</th>
+                    <th scope="col">{% translate "Content" %}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <th scope="row">
+                        {% translate "Tournaments, countries, categories and tiers" %}
+                    </th>
+                    <td>
+                        {% translate "Competition information" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Disciplines and rounds" %}
+                    </th>
+                    <td>
+                        {% translate "Competition structure" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Players and pairs" %}
+                    </th>
+                    <td>
+                        {% translate "Individual players and partnerships" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Matches and participants" %}
+                    </th>
+                    <td>
+                        {% translate "Match results and opponents" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Games and game scores" %}
+                    </th>
+                    <td>
+                        {% translate "Detailed scoring information" %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Disciplines" %}</h3>
+
+    <p class="text-secondary">
+        {% translate "The dataset covers the five badminton disciplines." %}
+    </p>
+
+    <div class="dataset-disciplines">
+        <div class="dataset-discipline">
+            <code>MS</code>
+            <span>{% translate "Men's singles" %}</span>
+        </div>
+
+        <div class="dataset-discipline">
+            <code>WS</code>
+            <span>{% translate "Women's singles" %}</span>
+        </div>
+
+        <div class="dataset-discipline">
+            <code>MD</code>
+            <span>{% translate "Men's doubles" %}</span>
+        </div>
+
+        <div class="dataset-discipline">
+            <code>WD</code>
+            <span>{% translate "Women's doubles" %}</span>
+        </div>
+
+        <div class="dataset-discipline">
+            <code>XD</code>
+            <span>{% translate "Mixed doubles" %}</span>
+        </div>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Try these questions" %}</h3>
+
+    {% translate "Basic" as basic_level %}
+    {% translate "Intermediate" as intermediate_level %}
+    {% translate "Advanced" as advanced_level %}
+    {% translate "Conversational" as conversational_level %}
+    {% translate "Follow-up" as follow_up_level %}
+
+    <div class="dataset-questions">
+        {% translate "How many badminton matches are recorded in the dataset?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "How many matches are recorded for each discipline?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "Which five players won the most men's singles matches in 2025?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "Which mixed doubles pairs won the most matches in 2025?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "What proportion of men's singles matches in 2025 were played in three games?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        {% translate "How has the number of recorded matches evolved over time for each discipline?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        <div class="dataset-question-group">
+            {% translate "Which five players won the most men's singles matches in 2025?" as question %}
+            {% include "components/dataset_question.html" with level=conversational_level question=question only %}
+
+            {% translate "What was the men's singles win rate of each of these players during the same year?" as question %}
+            {% include "components/dataset_question.html" with level=follow_up_level question=question only %}
+        </div>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Good to know" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "A match may contain multiple games. Match counts and game counts represent different statistics." %}
+        </li>
+        <li>
+            {% translate "Player identities are based on source names and may contain spelling variations." %}
+        </li>
+        <li>
+            {% translate "Player nationalities are not available in the dataset. Statistics by player nationality or country of representation cannot be calculated." %}
+        </li>
+        <li>
+            {% translate "Country information refers to tournament locations, not player nationalities." %}
+        </li>
+        <li>
+            {% translate "Historical records may be incomplete." %}
+        </li>
+        <li>
+            {% translate "Statistics reflect the available dataset, not official rankings or exhaustive career statistics." %}
+        </li>
+    </ul>
+</section>
+
+<footer class="dataset-source">
+    <p>
+        <strong>{% translate "Source" %}:</strong>
+        <a
+            href="https://github.com/SahilMotyar/bwf-match-data"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            bwf-match-data — SahilMotyar
+        </a>
+    </p>
+
+    <p>
+        <strong>{% translate "License" %}:</strong>
+        {% translate "No explicit reuse license specified by the source repository." %}
+    </p>
+
+    <p>
+        {% translate "Adapted to PostgreSQL for AskMyData." %}
+    </p>
+</footer>

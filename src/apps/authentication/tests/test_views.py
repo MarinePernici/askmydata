@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.templatetags.static import static
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.authentication.models import UserPreferences
@@ -110,6 +110,26 @@ class LoginViewTests(TestCase):
             f'<link rel="icon" type="image/x-icon" '
             f'href="{static("images/favicon.ico")}">',
             html=True,
+        )
+
+    @override_settings(PUBLIC_DEMO_MODE=False)
+    def test_standard_login_does_not_offer_demo_access(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            f'href="{reverse("request-access")}"',
+        )
+
+    @override_settings(PUBLIC_DEMO_MODE=True)
+    def test_demo_login_offers_demo_access(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("request-access")}"',
         )
 
 
@@ -311,6 +331,93 @@ class LanguageViewTests(TestCase):
 
         user.preferences.refresh_from_db()
         self.assertFalse(user.preferences.developer_mode)
+
+    def test_language_switch_rejects_external_redirects(self):
+        for next_url in (
+            "https://external.example.com/",
+            "//external.example.com/",
+            r"\\external.example.com/",
+            "javascript:alert(1)",
+        ):
+            with self.subTest(next_url=next_url):
+                response = self.client.post(
+                    reverse("set-interface-language"),
+                    {
+                        "language": "en",
+                        "next": next_url,
+                    },
+                )
+
+                self.assertRedirects(
+                    response,
+                    reverse("landing"),
+                    fetch_redirect_response=False,
+                )
+
+    def test_language_switch_accepts_same_host_redirect(self):
+        next_url = f"http://testserver{reverse('project-list')}"
+
+        response = self.client.post(
+            reverse("set-interface-language"),
+            {
+                "language": "en",
+                "next": next_url,
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            next_url,
+            fetch_redirect_response=False,
+        )
+
+    def test_language_switch_rejects_insecure_redirect_on_https(self):
+        response = self.client.post(
+            reverse("set-interface-language"),
+            {
+                "language": "en",
+                "next": "http://testserver/projects/",
+            },
+            secure=True,
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("landing"),
+            fetch_redirect_response=False,
+        )
+
+    def test_language_switch_without_next_redirects_to_landing(self):
+        response = self.client.post(
+            reverse("set-interface-language"),
+            {"language": "en"},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("landing"),
+            fetch_redirect_response=False,
+        )
+
+    def test_language_switch_requires_post(self):
+        response = self.client.get(
+            reverse("set-interface-language"),
+            {"language": "fr"},
+        )
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_language_switch_accepts_relative_redirect(self):
+        response = self.client.post(
+            reverse("set-interface-language"),
+            {
+                "language": "en",
+                "next": "relative-page",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "relative-page")
 
 
 class SidebarAdminLinkTests(TestCase):

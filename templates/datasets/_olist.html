@@ -1,0 +1,210 @@
+{% load i18n %}
+
+<header class="dataset-heading">
+    <h2>Olist</h2>
+
+    <p class="dataset-domain">
+        {% translate "E-commerce & retail analytics" %}
+    </p>
+
+    <p class="dataset-description">
+        {% translate "Explore historical Brazilian marketplace data covering customer orders, products, sellers, payments, reviews and deliveries." %}
+    </p>
+</header>
+
+<dl class="dataset-stats">
+    <div class="dataset-stat">
+        <dt>{% translate "Orders" %}</dt>
+        <dd>99,441</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Approximate number of records" %}</dt>
+        <dd>1.55M</dd>
+    </div>
+
+    <div class="dataset-stat">
+        <dt>{% translate "Tables" %}</dt>
+        <dd>9</dd>
+    </div>
+</dl>
+
+<section class="dataset-section">
+    <h3>{% translate "What can you explore?" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "Sales and order trends" %}
+        </li>
+        <li>
+            {% translate "Product category and seller performance" %}
+        </li>
+        <li>
+            {% translate "Customer geographic distribution" %}
+        </li>
+        <li>
+            {% translate "Delivery performance and customer satisfaction" %}
+        </li>
+    </ul>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Data overview" %}</h3>
+
+    <p class="text-secondary">
+        {% translate "The dataset connects orders, products, customers and sellers with payment, delivery and customer review information." %}
+    </p>
+
+    <div class="dataset-table-wrapper">
+        <table class="dataset-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Data entities" %}</th>
+                    <th scope="col">{% translate "Content" %}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <th scope="row">
+                        {% translate "Orders and order items" %}
+                    </th>
+                    <td>
+                        {% translate "Transactions and purchased products" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Products and categories" %}
+                    </th>
+                    <td>
+                        {% translate "Product information and category translations" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Customers and sellers" %}
+                    </th>
+                    <td>
+                        {% translate "Marketplace participants" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Payments" %}
+                    </th>
+                    <td>
+                        {% translate "Payment transactions and payment methods" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Reviews" %}
+                    </th>
+                    <td>
+                        {% translate "Customer feedback and satisfaction scores" %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
+                        {% translate "Geolocation" %}
+                    </th>
+                    <td>
+                        {% translate "Geographic information" %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Try these questions" %}</h3>
+
+    {% translate "Basic" as basic_level %}
+    {% translate "Intermediate" as intermediate_level %}
+    {% translate "Advanced" as advanced_level %}
+    {% translate "Conversational" as conversational_level %}
+    {% translate "Follow-up" as follow_up_level %}
+
+    <div class="dataset-questions">
+        {% translate "How many orders are recorded in the dataset?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "How many orders are recorded for each order status?" as question %}
+        {% include "components/dataset_question.html" with level=basic_level question=question only %}
+
+        {% translate "How has the number of orders evolved month by month?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "Which five Brazilian states have the most unique customers?" as question %}
+        {% include "components/dataset_question.html" with level=intermediate_level question=question only %}
+
+        {% translate "Which five product categories generated the highest revenue from delivered orders, excluding freight costs?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        {% translate "What is the average delivery time in days, from purchase to customer delivery, for delivered orders by customer state?" as question %}
+        {% include "components/dataset_question.html" with level=advanced_level question=question only %}
+
+        <div class="dataset-question-group">
+            {% translate "Which five product categories generated the highest revenue from delivered orders, excluding freight costs?" as question %}
+            {% include "components/dataset_question.html" with level=conversational_level question=question only %}
+
+            {% translate "What is the average customer review score for orders containing products from each of these categories, counting each review only once per category?" as question %}
+            {% include "components/dataset_question.html" with level=follow_up_level question=question only %}
+        </div>
+    </div>
+</section>
+
+<section class="dataset-section">
+    <h3>{% translate "Good to know" %}</h3>
+
+    <ul class="dataset-list">
+        <li>
+            {% translate "An order may contain multiple items and payment records." %}
+        </li>
+        <li>
+            {% translate "Product prices, freight costs and payment amounts represent different financial measures." %}
+        </li>
+        <li>
+            {% translate "Customer identifiers and unique customer identifiers serve different purposes. A customer may place multiple orders." %}
+        </li>
+        <li>
+            {% translate "Customer reviews are associated with orders rather than individual products." %}
+        </li>
+        <li>
+            {% translate "Some records may contain missing or inconsistent values." %}
+        </li>
+        <li>
+            {% translate "The dataset represents historical activity, not current marketplace performance." %}
+        </li>
+    </ul>
+</section>
+
+<footer class="dataset-source">
+    <p>
+        <strong>{% translate "Source" %}:</strong>
+        <a
+            href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            Brazilian E-Commerce Public Dataset by Olist
+        </a>
+    </p>
+
+    <p>
+        <strong>{% translate "License" %}:</strong>
+        <a
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            CC BY-NC-SA 4.0
+        </a>
+    </p>
+
+    <p>
+        {% translate "Adapted to PostgreSQL for AskMyData." %}
+    </p>
+</footer>

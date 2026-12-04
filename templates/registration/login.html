@@ -21,7 +21,7 @@
     <main class="auth-layout">
         <div class="auth-container">
             <a
-                href="{% url 'login' %}"
+                href="{% url 'landing' %}"
                 class="auth-brand"
                 aria-label="AskMyData"
             >
@@ -111,6 +111,16 @@
                         {% translate "Log in" %}
                     </button>
                 </form>
+
+                {% if public_demo_mode %}
+                    <p class="auth-access-link">
+                        {% translate "Don't have an account?" %}
+
+                        <a href="{% url 'request-access' %}">
+                            {% translate "Request demo access" %}
+                        </a>
+                    </p>
+                {% endif %}
             </section>
         </div>
     </main>

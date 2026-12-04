@@ -1,10 +1,11 @@
 from django.templatetags.static import static
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.authentication.models import AccessRequest
 
 
+@override_settings(PUBLIC_DEMO_MODE=True)
 class AccessRequestViewTests(TestCase):
     def test_request_access_page_is_public(self):
         response = self.client.get(reverse("request-access"))
@@ -114,4 +115,70 @@ class AccessRequestViewTests(TestCase):
         self.assertIn("last_name", form.errors)
         self.assertIn("reason", form.errors)
 
+        self.assertFalse(AccessRequest.objects.exists())
+
+    @override_settings(
+        DEMO_MAX_PROJECTS_PER_USER=7,
+        DEMO_MAX_DAILY_QUESTIONS=42,
+        DEMO_MAX_DAILY_CATALOG_BUILDS=13,
+        DEMO_MAX_QUESTION_LENGTH=3500,
+    )
+    def test_request_access_displays_configured_usage_limits(self):
+        response = self.client.get(reverse("request-access"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["demo_limits"],
+            {
+                "max_projects": 7,
+                "daily_questions": 42,
+                "daily_catalog_builds": 13,
+                "max_question_length": 3500,
+            },
+        )
+
+        for limit in (7, 42, 13, 3500):
+            with self.subTest(limit=limit):
+                self.assertContains(response, f">{limit}<")
+
+    @override_settings(CONTACT_EMAIL="contact@example.com")
+    def test_request_access_displays_configured_contact_email(self):
+        response = self.client.get(reverse("request-access"))
+
+        self.assertContains(
+            response,
+            'href="mailto:contact@example.com"',
+        )
+
+    @override_settings(CONTACT_EMAIL="")
+    def test_request_access_hides_contact_link_when_not_configured(self):
+        response = self.client.get(reverse("request-access"))
+
+        self.assertNotContains(response, 'href="mailto:')
+
+
+@override_settings(PUBLIC_DEMO_MODE=False)
+class StandardAccessRequestViewTests(TestCase):
+    def test_request_access_page_is_unavailable(self):
+        response = self.client.get(reverse("request-access"))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_access_request_success_page_is_unavailable(self):
+        response = self.client.get(reverse("access-request-success"))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_access_request_submission_is_rejected(self):
+        response = self.client.post(
+            reverse("request-access"),
+            {
+                "first_name": "Alice",
+                "last_name": "Martin",
+                "email": "alice@example.com",
+                "reason": "I would like to explore the demo.",
+            },
+        )
+
+        self.assertEqual(response.status_code, 404)
         self.assertFalse(AccessRequest.objects.exists())

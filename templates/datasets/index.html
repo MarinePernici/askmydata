@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Datasets" %} · AskMyData{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-header-title">
+                {% translate "Explore datasets" %}
+            </h1>
+            <p class="page-header-description">
+                {% translate "Discover the datasets available in AskMyData Public Demo." %}
+            </p>
+        </div>
+
+        <div class="page-header-actions">
+            <a href="{% url 'project-create' %}" class="btn btn-primary btn-with-icon">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                </svg>
+                <span>{% translate "Create project" %}</span>
+            </a>
+        </div>
+    </header>
+
+    <section class="card dataset-getting-started">
+        <h2 class="section-header-title">
+            {% translate "Getting started" %}
+        </h2>
+
+        <ol class="dataset-getting-started-steps">
+            <li>
+                <h3>{% translate "Choose a dataset" %}</h3>
+                <p>
+                    {% translate "Explore the available data and find a domain that interests you." %}
+                </p>
+            </li>
+
+            <li>
+                <h3>{% translate "Create a project" %}</h3>
+                <p>
+                    {% translate "Select your dataset and the tables you want to explore." %}
+                </p>
+            </li>
+
+            <li>
+                <h3>{% translate "Ask questions" %}</h3>
+                <p>
+                    {% translate "Try the examples below or ask your own questions." %}
+                </p>
+            </li>
+        </ol>
+
+        <p class="dataset-scope-notice">
+            {% translate "To try the example questions, make sure the required tables are included in your project. You can select all tables to explore the entire dataset." %}
+        </p>
+    </section>
+
+    <nav
+        class="tabs dataset-tabs"
+        aria-label="{% translate 'Dataset navigation' %}"
+    >
+        {% for dataset in datasets %}
+            <a
+                href="{% url 'demo-datasets' %}?dataset={{ dataset.key }}"
+                class="tab{% if dataset.key == active_dataset %} tab-active{% endif %}"
+                {% if dataset.key == active_dataset %}aria-current="page"{% endif %}
+            >
+                {{ dataset.label }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <article class="card dataset-content">
+        {% include dataset_template %}
+    </article>
+{% endblock %}

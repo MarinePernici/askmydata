@@ -1,0 +1,7 @@
+{% if messages %}
+    <div class="alert-list">
+        {% for message in messages %}
+            {% include "components/alert.html" %}
+        {% endfor %}
+    </div>
+{% endif %}

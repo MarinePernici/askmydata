@@ -339,3 +339,43 @@ if (
         catalogRegenerationProgress.hidden = false;
     });
 }
+// Demo dataset example questions
+
+document.querySelectorAll("[data-dataset-copy]").forEach((button) => {
+    if (!navigator.clipboard?.writeText) {
+        return;
+    }
+
+    const questionContainer = button.closest(".dataset-question");
+    const questionText = questionContainer?.querySelector(
+        "[data-dataset-question-text]",
+    );
+    const label = button.querySelector("[data-dataset-copy-label]");
+
+    if (!questionText || !label) {
+        return;
+    }
+
+    const defaultLabel = label.textContent.trim();
+    let resetTimeout;
+
+    button.hidden = false;
+
+    button.addEventListener("click", async () => {
+        window.clearTimeout(resetTimeout);
+
+        try {
+            await navigator.clipboard.writeText(
+                questionText.textContent.trim(),
+            );
+
+            label.textContent = button.dataset.copiedLabel;
+        } catch {
+            label.textContent = button.dataset.copyErrorLabel;
+        }
+
+        resetTimeout = window.setTimeout(() => {
+            label.textContent = defaultLabel;
+        }, 2000);
+    });
+});

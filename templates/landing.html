@@ -47,6 +47,11 @@
                     <a href="#technology" class="landing-navigation-link">
                         {% translate "Technology" %}
                     </a>
+                    {% if public_demo_mode %}
+                        <a href="#demo" class="landing-navigation-link">
+                            {% translate "Demo" %}
+                        </a>
+                    {% endif %}
                 </div>
 
                 <form
@@ -100,17 +105,31 @@
                     </p>
 
                     <div class="landing-hero-actions">
-                        <a
-                            href="{% url 'request-access' %}"
-                            class="btn btn-primary"
-                        >
-                            {% translate "Try the demo" %}
-                        </a>
+                        {% if public_demo_mode %}
+                            <a
+                                href="{% url 'request-access' %}"
+                                class="btn btn-primary"
+                            >
+                                {% translate "Request demo access" %}
+                            </a>
+                        {% endif %}
 
-                        <a href="{% url 'login' %}" class="btn btn-secondary">
-                            {% translate 'Sign in' %}
+                        <a
+                            href="{% url 'login' %}"
+                            class="btn {% if public_demo_mode %}btn-secondary{% else %}btn-primary{% endif %}"
+                        >
+                            {% translate "Sign in" %}
                         </a>
                     </div>
+
+                    {% if public_demo_mode %}
+                        <p class="landing-hero-note">
+                            {% blocktranslate trimmed %}
+                                Try AskMyData with four ready-to-use datasets.
+                                Access is granted by invitation.
+                            {% endblocktranslate %}
+                        </p>
+                    {% endif %}
                 </div>
 
                 <div class="landing-product-preview">
@@ -163,10 +182,20 @@
                             </div>
                         </div>
 
-                        <h3>{% translate "Connect your data" %}</h3>
+                        <h3>
+                            {% if public_demo_mode %}
+                                {% translate "Choose a dataset" %}
+                            {% else %}
+                                {% translate "Connect your data" %}
+                            {% endif %}
+                        </h3>
 
                         <p>
-                            {% translate "Connect a supported data source to your project." %}
+                            {% if public_demo_mode %}
+                                {% translate "Create a project using one of the four preconfigured datasets." %}
+                            {% else %}
+                                {% translate "Connect a PostgreSQL database to your project." %}
+                            {% endif %}
                         </p>
                     </article>
 
@@ -191,10 +220,13 @@
                             </div>
                         </div>
 
-                        <h3>{% translate "Define the scope" %}</h3>
+                        <h3>{% translate "Build your catalog" %}</h3>
 
                         <p>
-                            {% translate "Choose the tables AskMyData is allowed to use for exploration." %}
+                            {% blocktranslate trimmed %}
+                                Select tables and build a Knowledge Catalog enriched
+                                with business context.
+                            {% endblocktranslate %}
                         </p>
                     </article>
 
@@ -221,7 +253,10 @@
                         <h3>{% translate "Ask questions" %}</h3>
 
                         <p>
-                            {% translate "Explore your data using natural language instead of writing SQL." %}
+                            {% blocktranslate trimmed %}
+                                Explore your data using natural language and ask
+                                contextual follow-up questions.
+                            {% endblocktranslate %}
                         </p>
                     </article>
 
@@ -250,8 +285,8 @@
 
                         <p>
                             {% blocktranslate trimmed %}
-                                AskMyData validates and executes read-only SQL before producing
-                                an answer.
+                                AskMyData generates, validates and executes read-only
+                                SQL to produce an answer.
                             {% endblocktranslate %}
                         </p>
                     </article>
@@ -302,7 +337,6 @@
                             <p>
                                 {% blocktranslate trimmed %}
                                     Queries are restricted to read-only operations.
-                                    AskMyData cannot modify the connected data.
                                 {% endblocktranslate %}
                             </p>
                         </div>
@@ -329,8 +363,8 @@
                             <h3>{% translate "Controlled data scope" %}</h3>
                             <p>
                                 {% blocktranslate trimmed %}
-                                    You choose which tables belong to the Catalog Scope.
-                                    Generated queries are restricted to that scope.
+                                    Generated queries are restricted to the tables
+                                    selected for your project.
                                 {% endblocktranslate %}
                             </p>
                         </div>
@@ -357,8 +391,8 @@
                             <h3>{% translate "SQL validation before execution" %}</h3>
                             <p>
                                 {% blocktranslate trimmed %}
-                                    Generated SQL is validated before it can reach the
-                                    database.
+                                    Generated SQL is validated before execution
+                                    against the connected data source.
                                 {% endblocktranslate %}
                             </p>
                         </div>
@@ -381,16 +415,29 @@
                         </div>
 
                         <div>
-                            <h3>{% translate "Clarifies instead of guessing" %}</h3>
+                            <h3>{% translate "Question clarification" %}</h3>
                             <p>
                                 {% blocktranslate trimmed %}
-                                    Ambiguous questions can trigger clarification, while
-                                    questions outside the available data are rejected.
+                                    AskMyData can request clarification when a question
+                                    is ambiguous or reject questions outside the
+                                    available data.
                                 {% endblocktranslate %}
                             </p>
                         </div>
                     </article>
                 </div>
+                <aside class="landing-ai-notice">
+                    <h3>{% translate "AI-generated answers" %}</h3>
+
+                    <p>
+                        {% blocktranslate trimmed %}
+                            AskMyData uses language models to interpret questions,
+                            generate SQL and formulate answers. Although queries
+                            are validated before execution, generated answers may
+                            contain errors and should be verified when accuracy matters.
+                        {% endblocktranslate %}
+                    </p>
+                </aside>
             </div>
             <a href="#top" class="landing-back-to-top">
                 <span aria-hidden="true">↑</span>
@@ -401,33 +448,44 @@
         <section class="landing-section landing-scope">
             <div class="landing-container landing-scope-inner">
                 <div class="landing-scope-content">
-                    <p class="landing-eyebrow">{% translate "Your data, your scope" %}</p>
+                    <p class="landing-eyebrow">
+                        {% translate "Your data, your context" %}
+                    </p>
 
                     <h2 class="landing-section-title">
-                        {% translate "Decide what AskMyData can explore" %}
+                        {% translate "Give AskMyData the context it needs" %}
                     </h2>
 
                     <p class="landing-scope-description">
                         {% blocktranslate trimmed %}
-                            Select the tables that belong to your project's Catalog Scope.
-                            AskMyData uses that scope to build contextual knowledge and
-                            constrain generated queries.
+                            Select the tables AskMyData is allowed to explore
+                            and use business context to help interpret your data.
                         {% endblocktranslate %}
                     </p>
 
                     <p class="landing-scope-description">
                         {% blocktranslate trimmed %}
-                            The result is a query environment grounded in the data you
-                            explicitly selected.
+                            AskMyData builds a Knowledge Catalog combining
+                            database structure, relationships and AI-generated
+                            semantic metadata to guide SQL generation.
                         {% endblocktranslate %}
                     </p>
+
+                    {% if public_demo_mode %}
+                        <p class="landing-scope-description">
+                            {% blocktranslate trimmed %}
+                                In the public demo, business context is already
+                                provided for each dataset.
+                            {% endblocktranslate %}
+                        </p>
+                    {% endif %}
                 </div>
 
                 <div class="landing-scope-preview">
                     <div class="landing-scope-preview-inner">
                         <img
                             src="{% static 'images/landing/catalog-scope-preview.png' %}"
-                            alt="{% translate "AskMyData project creation showing the selection of tables included in the project's data scope" %}"
+                            alt="{% translate 'AskMyData project creation showing business context and table selection for the Knowledge Catalog' %}"
                             class="landing-scope-preview-image"
                         >
                     </div>
@@ -450,8 +508,9 @@
 
                     <p class="landing-section-description">
                         {% blocktranslate trimmed %}
-                            AskMyData currently uses PostgreSQL and OpenAI models, with
-                            extensible interfaces designed for additional integrations.
+                            A modular application combining data exploration,
+                            AI-powered query generation and production-oriented
+                            engineering practices.
                         {% endblocktranslate %}
                     </p>
                 </header>
@@ -459,40 +518,213 @@
                 <div class="landing-technology-grid">
                     <article class="landing-technology-item">
                         <p class="landing-technology-label">
-                            {% translate "Data source" %}
+                            {% translate "Application" %}
+                        </p>
+
+                        <h3>Python · Django</h3>
+
+                        <p>
+                            {% translate "Modular monolith architecture." %}
+                        </p>
+                    </article>
+
+                    <article class="landing-technology-item">
+                        <p class="landing-technology-label">
+                            {% translate "Data" %}
                         </p>
 
                         <h3>PostgreSQL</h3>
 
                         <p>
                             {% blocktranslate trimmed %}
-                                Currently supported. Additional data source connectors
-                                are planned.
+                                Schema discovery, knowledge catalogs
+                                and read-only queries.
                             {% endblocktranslate %}
                         </p>
                     </article>
 
                     <article class="landing-technology-item">
                         <p class="landing-technology-label">
-                            {% translate "AI model provider" %}
+                            {% translate "Artificial intelligence" %}
                         </p>
 
                         <h3>OpenAI</h3>
 
                         <p>
                             {% blocktranslate trimmed %}
-                                Currently supported. Additional model providers are
-                                planned.
+                                Semantic enrichment, SQL generation
+                                and natural language answers.
+                            {% endblocktranslate %}
+                        </p>
+                    </article>
+
+                    <article class="landing-technology-item">
+                        <p class="landing-technology-label">
+                            {% translate "Infrastructure" %}
+                        </p>
+
+                        <h3>Docker · Gunicorn · Caddy</h3>
+
+                        <p>
+                            {% blocktranslate trimmed %}
+                                Containerized application and deployment
+                                infrastructure.
+                            {% endblocktranslate %}
+                        </p>
+                    </article>
+
+                    <article class="landing-technology-item">
+                        <p class="landing-technology-label">
+                            {% translate "Quality and CI" %}
+                        </p>
+
+                        <h3>GitHub Actions · Ruff</h3>
+
+                        <p>
+                            {% blocktranslate trimmed %}
+                                Automated testing, linting and
+                                continuous integration.
+                            {% endblocktranslate %}
+                        </p>
+                    </article>
+
+                    <article class="landing-technology-item">
+                        <p class="landing-technology-label">
+                            {% translate "Observability" %}
+                        </p>
+
+                        <h3>OpenTelemetry</h3>
+
+                        <p>
+                            {% blocktranslate trimmed %}
+                                Execution traces and metrics,
+                                complemented by structured application logging.
                             {% endblocktranslate %}
                         </p>
                     </article>
                 </div>
+
+                <p class="landing-technology-note">
+                    {% blocktranslate trimmed %}
+                        Extensible interfaces are designed to support additional
+                        data sources and AI model providers.
+                    {% endblocktranslate %}
+                </p>
             </div>
             <a href="#top" class="landing-back-to-top">
                 <span aria-hidden="true">↑</span>
                 {% translate "Back to top" %}
             </a>
         </section>
+
+        {% if public_demo_mode %}
+            <section id="demo" class="landing-section landing-demo">
+                <div class="landing-container">
+                    <header class="landing-section-header">
+                        <p class="landing-eyebrow">
+                            {% translate "Public Demo" %}
+                        </p>
+
+                        <h2 class="landing-section-title">
+                            {% translate "Explore four ready-to-use datasets" %}
+                        </h2>
+
+                        <p class="landing-section-description">
+                            {% blocktranslate trimmed %}
+                                Discover AskMyData through different analytical
+                                domains. No personal database or connection
+                                credentials are required.
+                            {% endblocktranslate %}
+                        </p>
+                    </header>
+
+                    <div class="landing-demo-grid">
+                        <article class="landing-demo-dataset">
+                            <p class="landing-demo-domain">
+                                {% translate "Film rental analytics" %}
+                            </p>
+
+                            <h3>Pagila</h3>
+
+                            <p class="landing-demo-stat">
+                                {% translate "599 customers" %}
+                            </p>
+
+                            <p class="landing-demo-description">
+                                {% translate "Explore films, rentals, customers and revenue." %}
+                            </p>
+                        </article>
+
+                        <article class="landing-demo-dataset">
+                            <p class="landing-demo-domain">
+                                {% translate "E-commerce analytics" %}
+                            </p>
+
+                            <h3>Olist</h3>
+
+                            <p class="landing-demo-stat">
+                                {% translate "99,441 orders" %}
+                            </p>
+
+                            <p class="landing-demo-description">
+                                {% translate "Analyze sales, deliveries, payments and customer reviews." %}
+                            </p>
+                        </article>
+
+                        <article class="landing-demo-dataset">
+                            <p class="landing-demo-domain">
+                                {% translate "Sports analytics" %}
+                            </p>
+
+                            <h3>Badminton</h3>
+
+                            <p class="landing-demo-stat">
+                                {% translate "105,147 matches" %}
+                            </p>
+
+                            <p class="landing-demo-description">
+                                {% translate "Explore international tournaments, players and match results." %}
+                            </p>
+                        </article>
+
+                        <article class="landing-demo-dataset">
+                            <p class="landing-demo-domain">
+                                {% translate "Neuroscience" %}
+                            </p>
+
+                            <h3>EEG</h3>
+
+                            <p class="landing-demo-stat">
+                                {% translate "100 synthetic participants" %}
+                            </p>
+
+                            <p class="landing-demo-description">
+                                {% translate "Explore evaluations and electrophysiological measurements." %}
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="landing-demo-information">
+                        <p>
+                            {% blocktranslate trimmed %}
+                                Each dataset includes an overview,
+                                important data limitations and example
+                                questions to help you get started.
+                            {% endblocktranslate %}
+                        </p>
+
+                        <p>
+                            {% translate "Access is granted by invitation. Usage limits apply." %}
+                        </p>
+                    </div>
+                </div>
+
+                <a href="#top" class="landing-back-to-top">
+                    <span aria-hidden="true">↑</span>
+                    {% translate "Back to top" %}
+                </a>
+            </section>
+        {% endif %}
 
         <section class="landing-section landing-final-cta">
             <div class="landing-container landing-final-cta-inner">
@@ -503,19 +735,29 @@
                 </h2>
 
                 <p class="landing-final-cta-description">
-                    {% blocktranslate trimmed %}
-                        Explore your project's data using natural language through a
-                        controlled, read-only query workflow.
-                    {% endblocktranslate %}
+                    {% if public_demo_mode %}
+                        {% blocktranslate trimmed %}
+                            Discover the application through its public demo
+                            and explore data using natural language.
+                        {% endblocktranslate %}
+                    {% else %}
+                        {% blocktranslate trimmed %}
+                            Explore your project's data using natural language
+                            through a controlled, read-only query workflow.
+                        {% endblocktranslate %}
+                    {% endif %}
                 </p>
 
                 <div class="landing-final-cta-actions">
-                    <a
-                        href="{% url 'request-access' %}"
-                        class="btn btn-primary"
-                    >
-                        {% translate "Try the demo" %}
-                    </a>
+                    {% if public_demo_mode %}
+                        <a href="{% url 'request-access' %}" class="btn btn-primary">
+                            {% translate "Request demo access" %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary">
+                            {% translate "Sign in" %}
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </section>
@@ -523,39 +765,48 @@
 
     <footer class="landing-footer">
         <div class="landing-container landing-footer-inner">
-            <a
-                href="{% url 'landing' %}"
-                class="landing-brand"
-                aria-label="{% translate "AskMyData home" %}"
-            >
-                <img
-                    src="{% static 'images/askmydata-logo.png' %}"
-                    alt=""
-                    class="landing-brand-logo"
+            <div class="landing-footer-identity">
+                <a
+                    href="{% url 'landing' %}"
+                    class="landing-brand"
+                    aria-label="{% translate "AskMyData home" %}"
                 >
-                <span>AskMyData</span>
-            </a>
+                    <img
+                        src="{% static 'images/askmydata-logo.png' %}"
+                        alt=""
+                        class="landing-brand-logo"
+                    >
+                    <span>AskMyData</span>
+                </a>
+
+                <p class="landing-footer-credit">
+                    {% blocktranslate trimmed %}
+                        An independent portfolio project by Marine Pernici
+                    {% endblocktranslate %}
+                </p>
+            </div>
 
             <div class="landing-footer-links">
-                <!-- TODO: Replace contact email before public deployment. -->
-                <a
-                    href="mailto:contact@askmydata.example"
-                    class="landing-footer-link landing-footer-link-with-icon"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
+                {% if contact_email %}
+                    <a
+                        href="mailto:{{ contact_email }}"
+                        class="landing-footer-link landing-footer-link-with-icon"
                     >
-                        <rect x="3" y="5" width="18" height="14" rx="2" />
-                        <path d="m3 7 9 6 9-6" />
-                    </svg>
-                    <span>{% translate "Contact" %}</span>
-                </a>
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                            <path d="m3 7 9 6 9-6" />
+                        </svg>
+                        <span>{% translate "Contact" %}</span>
+                    </a>
+                {% endif %}
 
                 <a
                     href="https://github.com/MarinePernici/askmydata"

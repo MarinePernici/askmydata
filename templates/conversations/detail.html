@@ -67,11 +67,7 @@
                         </form>
                     </dialog>
                 {% else %}
-                    <div class="messages">
-                        <div class="message message-{{ message.tags }}">
-                            {{ message }}
-                        </div>
-                    </div>
+                    {% include "components/alert.html" %}
                 {% endif %}
             {% endfor %}
         {% endif %}

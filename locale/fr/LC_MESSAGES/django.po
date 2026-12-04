@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AskMyData\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:15+0000\n"
-"PO-Revision-Date: 2026-12-03\n"
+"POT-Creation-Date: 2026-12-04 19:51+0000\n"
+"PO-Revision-Date: 2026-12-04\n"
 "Last-Translator: Marine Pernici\n"
 "Language-Team: French\n"
 "Language: fr\n"
@@ -28,7 +28,7 @@ msgstr "Adresse e-mail"
 msgid "Why would you like access?"
 msgstr "Pourquoi souhaitez-vous accéder à AskMyData ?"
 
-#: src/apps/authentication/forms.py:49 src/apps/authentication/views.py:119
+#: src/apps/authentication/forms.py:49 src/apps/authentication/views.py:133
 msgid "An access request is already pending for this email."
 msgstr "Une demande d'accès est déjà en attente pour cette adresse e-mail."
 
@@ -52,15 +52,15 @@ msgstr "Vous avez atteint votre limite quotidienne de questions (%(limit)s)."
 msgid "You have reached your daily catalog generation limit (%(limit)s)."
 msgstr "Vous avez atteint votre limite quotidienne de générations de catalogue (%(limit)s)."
 
-#: src/apps/authentication/views.py:124
+#: src/apps/authentication/views.py:138
 msgid "An active invitation already exists for this email."
 msgstr "Une invitation valide existe déjà pour cette adresse e-mail."
 
-#: src/apps/authentication/views.py:129
+#: src/apps/authentication/views.py:143
 msgid "An account already exists for this email."
 msgstr "Un compte existe déjà pour cette adresse e-mail."
 
-#: src/apps/authentication/views.py:172
+#: src/apps/authentication/views.py:197
 msgid "Your account has been created."
 msgstr "Votre compte a été créé."
 
@@ -69,29 +69,29 @@ msgstr "Votre compte a été créé."
 msgid "Pending"
 msgstr "En attente"
 
-#: src/apps/catalogs/models.py:51 templates/catalogs/detail.html:34
+#: src/apps/catalogs/models.py:51 templates/catalogs/detail.html:28
 msgid "Building"
 msgstr "En cours de génération"
 
-#: src/apps/catalogs/models.py:52 templates/catalogs/detail.html:32
+#: src/apps/catalogs/models.py:52 templates/catalogs/detail.html:26
 msgid "Ready"
 msgstr "Prêt"
 
-#: src/apps/catalogs/models.py:53 templates/catalogs/detail.html:38
+#: src/apps/catalogs/models.py:53 templates/catalogs/detail.html:32
 msgid "Stale"
 msgstr "Obsolète"
 
 #: src/apps/catalogs/models.py:54 src/apps/data_sources/models.py:22
 #: src/apps/runs/models.py:17 src/apps/runs/models.py:100
-#: templates/catalogs/detail.html:36
+#: templates/catalogs/detail.html:30
 msgid "Failed"
 msgstr "Échec"
 
-#: src/apps/catalogs/scope_service.py:55
+#: src/apps/catalogs/scope_service.py:56
 msgid "Select at least one table."
 msgstr "Sélectionnez au moins une table."
 
-#: src/apps/catalogs/scope_service.py:58 src/apps/catalogs/views.py:176
+#: src/apps/catalogs/scope_service.py:60 src/apps/catalogs/views.py:176
 msgid "Invalid table selection."
 msgstr "Sélection de tables invalide."
 
@@ -140,7 +140,7 @@ msgstr "Validation du résultat"
 msgid "Answer generation"
 msgstr "Génération de la réponse"
 
-#: src/apps/conversations/views.py:305 templates/conversations/detail.html:404
+#: src/apps/conversations/views.py:305 templates/conversations/detail.html:400
 msgid "Project is not ready."
 msgstr "Le projet n’est pas prêt."
 
@@ -218,90 +218,164 @@ msgid "Request received"
 msgstr "Demande reçue"
 
 #: templates/authentication/access_request_success.html:40
-msgid "Your access request has been submitted successfully. It will be reviewed before an invitation is issued."
-msgstr "Votre demande d'accès a bien été envoyée. Elle sera examinée avant l'envoi d'une invitation."
+msgid "Your access request has been submitted successfully. It will be reviewed manually. If approved, you will receive an invitation link by email to create your account."
+msgstr "Votre demande d'accès a bien été envoyée. Elle sera examinée manuellement. Si elle est acceptée, vous recevrez par e-mail un lien d'invitation pour créer votre compte."
 
-#: templates/authentication/access_request_success.html:51
+#: templates/authentication/access_request_success.html:52
 msgid "Back to home"
 msgstr "Retour à l'accueil"
 
-#: templates/authentication/register.html:7
-#: templates/authentication/register.html:29
+#: templates/authentication/register.html:9
+#: templates/authentication/register.html:31
 msgid "Create your account"
 msgstr "Créez votre compte"
 
-#: templates/authentication/register.html:31
+#: templates/authentication/register.html:33
 msgid "Choose a username and password to activate your invitation."
 msgstr "Choisissez un nom d'utilisateur et un mot de passe pour activer votre invitation."
 
-#: templates/authentication/register.html:57
+#: templates/authentication/register.html:62
 msgid "Requirements and guidance"
 msgstr "Conditions et recommandations"
 
-#: templates/authentication/register.html:76
+#: templates/authentication/register.html:81
 msgid "Create account"
 msgstr "Créer un compte"
 
 #: templates/authentication/request_access.html:10
-#: templates/authentication/request_access.html:36
-msgid "Request access"
-msgstr "Demandez un accès"
+#: templates/authentication/request_access.html:36 templates/landing.html:113
+#: templates/landing.html:754 templates/registration/login.html:120
+msgid "Request demo access"
+msgstr "Demander un accès à la démo"
 
 #: templates/authentication/request_access.html:40
-msgid "Tell us a little about yourself and why you would like to try AskMyData. Requests are reviewed before an invitation is issued."
-msgstr "Présentez-vous brièvement et expliquez pourquoi vous souhaitez essayer AskMyData. Chaque demande est examinée avant l'envoi d'une invitation."
+msgid "Discover AskMyData through its free, invitation-only demo. Tell us a little about yourself and why you would like to explore the application."
+msgstr "Découvrez AskMyData grâce à sa démonstration gratuite, accessible sur invitation. Présentez-vous brièvement et indiquez pourquoi vous souhaitez découvrir l'application."
 
 #: templates/authentication/request_access.html:51
 msgid "What can you do in the demo?"
 msgstr "Que pouvez-vous faire dans la démo ?"
 
 #: templates/authentication/request_access.html:54
-msgid "Explore AskMyData using preconfigured datasets."
-msgstr "Découvrez AskMyData à partir de jeux de données préconfigurés."
+msgid "Create projects using preconfigured datasets."
+msgstr "Créez des projets à partir de jeux de données préconfigurés."
 
-#: templates/authentication/request_access.html:60
-msgid "Create a project using a preconfigured data source."
-msgstr "Créez un projet à partir d'une source de données préconfigurée."
+#: templates/authentication/request_access.html:55
+msgid "Explore database schemas and knowledge catalogs."
+msgstr "Explorez les schémas de bases de données et les catalogues de connaissances."
 
-#: templates/authentication/request_access.html:61
+#: templates/authentication/request_access.html:56
 msgid "Choose which tables to explore."
 msgstr "Choisissez les tables à explorer."
 
-#: templates/authentication/request_access.html:62
-msgid "Ask questions in natural language and explore the results."
-msgstr "Posez des questions en langage naturel et explorez les résultats."
+#: templates/authentication/request_access.html:57
+msgid "Ask questions in natural language and refine them through conversation."
+msgstr "Posez des questions en langage naturel et affinez-les au fil de la conversation."
 
-#: templates/authentication/request_access.html:63
-msgid "View generated SQL in Developer Mode."
-msgstr "Consultez le SQL généré en mode développeur."
+#: templates/authentication/request_access.html:58
+msgid "Inspect generated SQL and execution steps in Developer Mode."
+msgstr "Examinez les requêtes SQL générées et les étapes d'exécution en mode développeur."
+
+#: templates/authentication/request_access.html:59
+msgid "Save and revisit your conversations."
+msgstr "Enregistrez et retrouvez vos conversations."
 
 #: templates/authentication/request_access.html:64
-msgid "Review your conversation history."
-msgstr "Consultez votre historique de conversations."
+msgid "Available datasets"
+msgstr "Jeux de données disponibles"
 
-#: templates/authentication/request_access.html:69
-msgid "Demo limitations"
-msgstr "Limites de la démo"
+#: templates/authentication/request_access.html:69 templates/landing.html:644
+msgid "Film rental analytics"
+msgstr "Analyse des locations de films"
 
-#: templates/authentication/request_access.html:72
-msgid "Access is granted by invitation."
-msgstr "L'accès se fait uniquement sur invitation."
+#: templates/authentication/request_access.html:73 templates/landing.html:660
+msgid "E-commerce analytics"
+msgstr "Analyse du commerce électronique"
 
-#: templates/authentication/request_access.html:73
+#: templates/authentication/request_access.html:77 templates/landing.html:676
+msgid "Sports analytics"
+msgstr "Analyse de données sportives"
+
+#: templates/authentication/request_access.html:81
+msgid "Synthetic neuroscience data"
+msgstr "Données synthétiques de neurosciences"
+
+#: templates/authentication/request_access.html:86
+msgid "Dataset descriptions and example questions are available within the application."
+msgstr "Les descriptions des jeux de données et des exemples de questions sont disponibles dans l'application."
+
+#: templates/authentication/request_access.html:94
+msgid "Demo usage limits"
+msgstr "Limites d'utilisation de la démo"
+
+#: templates/authentication/request_access.html:98
+msgid "Projects per user"
+msgstr "Projets par utilisateur"
+
+#: templates/authentication/request_access.html:103
+msgid "Questions per day"
+msgstr "Questions par jour"
+
+#: templates/authentication/request_access.html:108
+msgid "Catalog builds per day"
+msgstr "Générations de catalogue par jour"
+
+#: templates/authentication/request_access.html:113
+msgid "Characters per question"
+msgstr "Caractères par question"
+
+#: templates/authentication/request_access.html:119
+msgid "Usage limits help keep the demo available to everyone."
+msgstr "Ces limites d'utilisation permettent de maintenir la démo accessible à tous."
+
+#: templates/authentication/request_access.html:124
+msgid "Important information"
+msgstr "Informations importantes"
+
+#: templates/authentication/request_access.html:127
 msgid "Only preconfigured data sources are available."
 msgstr "Seules les sources de données préconfigurées sont disponibles."
 
-#: templates/authentication/request_access.html:74
+#: templates/authentication/request_access.html:128 templates/landing.html:338
 msgid "Queries are restricted to read-only operations."
 msgstr "Les requêtes sont limitées aux opérations en lecture seule."
 
-#: templates/authentication/request_access.html:75
-msgid "Usage limits apply to keep the demo available to everyone."
-msgstr "Des limites d'utilisation sont appliquées afin de préserver l'accès à la démo pour tous."
+#: templates/authentication/request_access.html:129
+msgid "AI-generated answers may contain errors and should be verified."
+msgstr "Les réponses générées par l'IA peuvent contenir des erreurs et doivent être vérifiées."
 
-#: templates/authentication/request_access.html:134
+#: templates/authentication/request_access.html:130
+msgid "Do not include personal or confidential information in your questions."
+msgstr "N'incluez aucune information personnelle ou confidentielle dans vos questions."
+
+#: templates/authentication/request_access.html:138
+msgid "How to get access"
+msgstr "Comment obtenir un accès"
+
+#: templates/authentication/request_access.html:141
+msgid "Access requests are reviewed manually. If your request is approved, you will receive an invitation to create your account."
+msgstr "Les demandes d'accès sont examinées manuellement. Si votre demande est acceptée, vous recevrez une invitation pour créer votre compte."
+
+#: templates/authentication/request_access.html:198
+msgid "The information provided in this form is used to review your access request and manage your access to AskMyData."
+msgstr "Les informations fournies dans ce formulaire sont utilisées pour examiner votre demande et gérer votre accès à AskMyData."
+
+#: templates/authentication/request_access.html:207
+msgid "For questions about your personal data, contact:"
+msgstr "Pour toute question concernant vos données personnelles, contactez :"
+
+#: templates/authentication/request_access.html:219
 msgid "Submit request"
 msgstr "Envoyer ma demande"
+
+#: templates/authentication/request_access.html:223
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+#: templates/authentication/request_access.html:225 templates/landing.html:82
+#: templates/landing.html:121 templates/landing.html:758
+msgid "Sign in"
+msgstr "Se connecter"
 
 #: templates/authentication/user_preferences.html:4
 #: templates/authentication/user_preferences.html:10
@@ -312,7 +386,7 @@ msgstr "Préférences utilisateur"
 msgid "General"
 msgstr "Général"
 
-#: templates/authentication/user_preferences.html:39 templates/landing.html:62
+#: templates/authentication/user_preferences.html:39 templates/landing.html:67
 msgid "Language"
 msgstr "Langue"
 
@@ -354,8 +428,8 @@ msgid "Confirm project"
 msgstr "Confirmer le projet"
 
 #: templates/catalogs/confirmation.html:9
-#: templates/catalogs/confirmation.html:147 templates/catalogs/scope.html:9
-#: templates/projects/project_list.html:29
+#: templates/catalogs/confirmation.html:141 templates/catalogs/scope.html:9
+#: templates/datasets/index.html:31 templates/projects/project_list.html:29
 #: templates/projects/project_setup.html:4
 #: templates/projects/project_setup.html:10
 msgid "Create project"
@@ -374,63 +448,63 @@ msgstr "Confirmation"
 msgid "Review the project configuration before creating the catalog."
 msgstr "Vérifiez la configuration du projet avant de créer le catalogue."
 
-#: templates/catalogs/confirmation.html:40
+#: templates/catalogs/confirmation.html:34
 msgid "Project"
 msgstr "Projet"
 
-#: templates/catalogs/confirmation.html:45
+#: templates/catalogs/confirmation.html:39
 msgid "Name"
 msgstr "Nom"
 
-#: templates/catalogs/confirmation.html:51
+#: templates/catalogs/confirmation.html:45
 #: templates/components/project_info_fields.html:26
 #: templates/projects/project_update.html:62
 msgid "Description"
 msgstr "Description"
 
-#: templates/catalogs/confirmation.html:57 templates/catalogs/detail.html:104
-#: templates/catalogs/scope.html:55
+#: templates/catalogs/confirmation.html:51 templates/catalogs/detail.html:98
+#: templates/catalogs/scope.html:49
 #: templates/components/business_context_readonly.html:5
 msgid "Business context"
 msgstr "Contexte métier"
 
-#: templates/catalogs/confirmation.html:66
-#: templates/data_sources/overview.html:33 templates/landing.html:462
+#: templates/catalogs/confirmation.html:60
+#: templates/data_sources/overview.html:33
 #: templates/projects/project_setup.html:29
 msgid "Data source"
 msgstr "Source de données"
 
-#: templates/catalogs/confirmation.html:71
+#: templates/catalogs/confirmation.html:65
 #: templates/data_sources/schema.html:92
 msgid "Type"
 msgstr "Type"
 
-#: templates/catalogs/confirmation.html:76
+#: templates/catalogs/confirmation.html:70
 #: templates/components/data_source_fields.html:36
 #: templates/components/data_source_fields.html:62
 #: templates/data_sources/overview.html:77
 msgid "Host"
 msgstr "Hôte"
 
-#: templates/catalogs/confirmation.html:87
+#: templates/catalogs/confirmation.html:81
 #: templates/components/data_source_fields.html:46
 #: templates/components/data_source_fields.html:104
 #: templates/data_sources/overview.html:88
 msgid "Database"
 msgstr "Base de données"
 
-#: templates/catalogs/confirmation.html:90
+#: templates/catalogs/confirmation.html:84
 #: templates/components/data_source_fields.html:6
 #: templates/data_sources/overview.html:91
 msgid "Demo dataset"
 msgstr "Jeu de données de démonstration"
 
-#: templates/catalogs/confirmation.html:101
+#: templates/catalogs/confirmation.html:95
 #: templates/data_sources/overview.html:99
 msgid "Selected tables"
 msgstr "Tables sélectionnées"
 
-#: templates/catalogs/confirmation.html:105
+#: templates/catalogs/confirmation.html:99
 #, python-format
 msgid ""
 "\n"
@@ -449,25 +523,25 @@ msgstr[1] ""
 "                            %(selected_count)s tables sélectionnées sur %(available_count)s disponibles\n"
 "                        "
 
-#: templates/catalogs/confirmation.html:119
+#: templates/catalogs/confirmation.html:113
 msgid "No tables selected."
 msgstr "Aucune table sélectionnée."
 
-#: templates/catalogs/confirmation.html:132 templates/catalogs/scope.html:45
-#: templates/catalogs/scope.html:152
+#: templates/catalogs/confirmation.html:126 templates/catalogs/scope.html:39
+#: templates/catalogs/scope.html:146
 msgid "Back"
 msgstr "Retour"
 
-#: templates/catalogs/confirmation.html:160
+#: templates/catalogs/confirmation.html:154
 msgid "Creating project"
 msgstr "Création du projet"
 
-#: templates/catalogs/confirmation.html:163
+#: templates/catalogs/confirmation.html:157
 msgid "Generating your Knowledge Catalog. This may take a moment."
 msgstr "Génération de votre catalogue sémantique. Cette opération peut prendre quelques instants."
 
 #: templates/catalogs/detail.html:4 templates/catalogs/detail.html:9
-#: templates/components/sidebar.html:140
+#: templates/components/sidebar.html:163
 msgid "Catalog"
 msgstr "Catalogue"
 
@@ -479,92 +553,94 @@ msgstr "Informations sémantiques utilisées par AskMyData pour comprendre vos d
 msgid "Catalog status"
 msgstr "État du catalogue"
 
-#: templates/catalogs/detail.html:50
+#: templates/catalogs/detail.html:44
 msgid "Last generated"
 msgstr "Dernière génération"
 
-#: templates/catalogs/detail.html:56
+#: templates/catalogs/detail.html:50
 msgid "Not built"
 msgstr "Non généré"
 
-#: templates/catalogs/detail.html:76
+#: templates/catalogs/detail.html:70
 msgid "Regenerate catalog"
 msgstr "Régénérer le catalogue"
 
-#: templates/catalogs/detail.html:88 templates/projects/project_list.html:60
+#: templates/catalogs/detail.html:82 templates/projects/project_list.html:66
 msgid "Regenerating catalog"
 msgstr "Régénération du catalogue"
 
-#: templates/catalogs/detail.html:91
+#: templates/catalogs/detail.html:85
 msgid "Updating your Knowledge Catalog. This may take a moment."
 msgstr "Mise à jour de votre catalogue sémantique. Cette opération peut prendre quelques instants."
 
-#: templates/catalogs/detail.html:106
+#: templates/catalogs/detail.html:100
 msgid "Business context used by the current knowledge catalog."
 msgstr "Contexte métier utilisé par le catalogue sémantique actuel."
 
-#: templates/catalogs/detail.html:115
+#: templates/catalogs/detail.html:109
 msgid "Catalog coverage"
 msgstr "Couverture du catalogue"
 
-#: templates/catalogs/detail.html:119 templates/catalogs/detail.html:142
-#: templates/data_sources/schema.html:41
+#: templates/catalogs/detail.html:113 templates/catalogs/detail.html:136
+#: templates/data_sources/schema.html:41 templates/datasets/_badminton.html:32
+#: templates/datasets/_eeg.html:27 templates/datasets/_olist.html:27
+#: templates/datasets/_pagila.html:22
 msgid "Tables"
 msgstr "Tables"
 
-#: templates/catalogs/detail.html:124 templates/data_sources/schema.html:86
+#: templates/catalogs/detail.html:118 templates/data_sources/schema.html:86
 msgid "Columns"
 msgstr "Colonnes"
 
-#: templates/catalogs/detail.html:129 templates/catalogs/detail.html:189
+#: templates/catalogs/detail.html:123 templates/catalogs/detail.html:183
 msgid "Business synonyms"
 msgstr "Synonymes métier"
 
-#: templates/catalogs/detail.html:136
+#: templates/catalogs/detail.html:130
 msgid "Catalog explorer"
 msgstr "Explorateur du catalogue"
 
-#: templates/catalogs/detail.html:175
+#: templates/catalogs/detail.html:169
 msgid "Business description"
 msgstr "Description métier"
 
-#: templates/catalogs/detail.html:183
+#: templates/catalogs/detail.html:177
 msgid "No business description available."
 msgstr "Aucune description métier disponible."
 
-#: templates/catalogs/detail.html:201
+#: templates/catalogs/detail.html:195
 msgid "No business synonyms available."
 msgstr "Aucun synonyme métier disponible."
 
-#: templates/catalogs/detail.html:212
+#: templates/catalogs/detail.html:206
 msgid "Catalog is being generated"
 msgstr "Le catalogue est en cours de génération"
 
-#: templates/catalogs/detail.html:214
+#: templates/catalogs/detail.html:208
 msgid "Semantic information will be available when generation is complete."
 msgstr "Les informations sémantiques seront disponibles une fois la génération terminée."
 
-#: templates/catalogs/detail.html:218
+#: templates/catalogs/detail.html:212
 msgid "Catalog generation failed"
 msgstr "Échec de la génération du catalogue"
 
-#: templates/catalogs/detail.html:220
+#: templates/catalogs/detail.html:214
 msgid "The knowledge catalog could not be generated."
 msgstr "Le catalogue sémantique n’a pas pu être généré."
 
-#: templates/catalogs/detail.html:224
+#: templates/catalogs/detail.html:218
 msgid "Catalog needs to be regenerated"
 msgstr "Le catalogue doit être régénéré"
 
-#: templates/catalogs/detail.html:226
+#: templates/catalogs/detail.html:220
 msgid "The current catalog is no longer synchronized with the project configuration."
 msgstr "Le catalogue actuel n’est plus synchronisé avec la configuration du projet."
 
-#: templates/catalogs/detail.html:230
+#: templates/catalogs/detail.html:224
 msgid "Catalog not available"
 msgstr "Catalogue indisponible"
 
-#: templates/catalogs/detail.html:232
+#: templates/catalogs/detail.html:226
 msgid "The knowledge catalog has not been generated yet."
 msgstr "Le catalogue sémantique n’a pas encore été généré."
 
@@ -576,43 +652,43 @@ msgstr "Sélectionner les tables"
 msgid "Choose the data you want AskMyData to explore."
 msgstr "Choisissez les données que vous souhaitez explorer avec AskMyData."
 
-#: templates/catalogs/scope.html:37
+#: templates/catalogs/scope.html:31
 msgid "Configure a data source before selecting tables."
 msgstr "Configurez une source de données avant de sélectionner les tables."
 
-#: templates/catalogs/scope.html:71
+#: templates/catalogs/scope.html:65
 msgid "Data selection"
 msgstr "Sélection des données"
 
-#: templates/catalogs/scope.html:74
+#: templates/catalogs/scope.html:68
 msgid "Select the PostgreSQL tables that should be included in this project."
 msgstr "Sélectionnez les tables PostgreSQL à inclure dans ce projet."
 
-#: templates/catalogs/scope.html:83
+#: templates/catalogs/scope.html:77
 msgid "table selected"
 msgstr "table sélectionnée"
 
-#: templates/catalogs/scope.html:84
+#: templates/catalogs/scope.html:78
 msgid "tables selected"
 msgstr "tables sélectionnées"
 
-#: templates/catalogs/scope.html:91 templates/catalogs/scope.html:94
+#: templates/catalogs/scope.html:85 templates/catalogs/scope.html:88
 msgid "Select all"
 msgstr "Tout sélectionner"
 
-#: templates/catalogs/scope.html:92
+#: templates/catalogs/scope.html:86
 msgid "Deselect all"
 msgstr "Tout désélectionner"
 
-#: templates/catalogs/scope.html:137
+#: templates/catalogs/scope.html:131
 msgid "No tables found"
 msgstr "Aucune table trouvée"
 
-#: templates/catalogs/scope.html:140
+#: templates/catalogs/scope.html:134
 msgid "No PostgreSQL tables are available for selection."
 msgstr "Aucune table PostgreSQL n’est disponible pour la sélection."
 
-#: templates/catalogs/scope.html:160 templates/projects/project_list.html:111
+#: templates/catalogs/scope.html:154 templates/projects/project_list.html:117
 msgid "Continue"
 msgstr "Continuer"
 
@@ -661,6 +737,22 @@ msgstr "Nom d’utilisateur"
 msgid "Password"
 msgstr "Mot de passe"
 
+#: templates/components/dataset_question.html:16
+msgid "Copied"
+msgstr "Copié"
+
+#: templates/components/dataset_question.html:17
+msgid "Unable to copy"
+msgstr "Échec de la copie"
+
+#: templates/components/dataset_question.html:18
+msgid "Copy question"
+msgstr "Copier la question"
+
+#: templates/components/dataset_question.html:35
+msgid "Copy"
+msgstr "Copier"
+
 #: templates/components/project_info_fields.html:5
 #: templates/projects/project_update.html:37
 msgid "Project name"
@@ -684,48 +776,53 @@ msgstr "Navigation principale"
 
 #: templates/components/sidebar.html:35 templates/projects/project_list.html:4
 #: templates/projects/project_list.html:9
-#: templates/projects/project_list.html:40
+#: templates/projects/project_list.html:46
 msgid "Projects"
 msgstr "Projets"
 
-#: templates/components/sidebar.html:42
+#: templates/components/sidebar.html:57 templates/datasets/index.html:4
+msgid "Datasets"
+msgstr "Jeux de données"
+
+#: templates/components/sidebar.html:65
 msgid "Current project"
 msgstr "Projet en cours"
 
-#: templates/components/sidebar.html:60 templates/components/sidebar.html:95
-#: templates/projects/project_list.html:152
-#: templates/projects/project_list.html:171
+#: templates/components/sidebar.html:83 templates/components/sidebar.html:118
+#: templates/projects/project_list.html:158
+#: templates/projects/project_list.html:177
 msgid "Archived"
 msgstr "Archivé"
 
-#: templates/components/sidebar.html:103
+#: templates/components/sidebar.html:126
 msgid "Project navigation"
 msgstr "Navigation du projet"
 
-#: templates/components/sidebar.html:121 templates/data_sources/overview.html:4
+#: templates/components/sidebar.html:144 templates/data_sources/overview.html:4
 #: templates/data_sources/overview.html:9 templates/data_sources/schema.html:9
+#: templates/landing.html:533
 msgid "Data"
 msgstr "Données"
 
-#: templates/components/sidebar.html:158
+#: templates/components/sidebar.html:181
 #: templates/conversations/_conversation_panel.html:36
 #: templates/conversations/detail.html:15
-#: templates/conversations/detail.html:103 templates/conversations/list.html:4
+#: templates/conversations/detail.html:99 templates/conversations/list.html:4
 #: templates/conversations/list.html:9 templates/conversations/list.html:36
 msgid "Conversations"
 msgstr "Conversations"
 
-#: templates/components/sidebar.html:177
+#: templates/components/sidebar.html:200
 #: templates/projects/project_update.html:4
 #: templates/projects/project_update.html:9
 msgid "Settings"
 msgstr "Paramètres"
 
-#: templates/components/sidebar.html:206
+#: templates/components/sidebar.html:229
 msgid "Preferences"
 msgstr "Préférences"
 
-#: templates/components/sidebar.html:249
+#: templates/components/sidebar.html:272
 msgid "Log out"
 msgstr "Se déconnecter"
 
@@ -735,7 +832,7 @@ msgid "New conversation"
 msgstr "Nouvelle conversation"
 
 #: templates/conversations/_conversation_panel.html:49
-#: templates/conversations/detail.html:122
+#: templates/conversations/detail.html:118
 msgid "Untitled conversation"
 msgstr "Conversation sans titre"
 
@@ -755,105 +852,105 @@ msgstr "Fermer la fenêtre d’erreur"
 msgid "Close"
 msgstr "Fermer"
 
-#: templates/conversations/detail.html:114
+#: templates/conversations/detail.html:110
 msgid "Conversation title"
 msgstr "Titre de la conversation"
 
-#: templates/conversations/detail.html:134
+#: templates/conversations/detail.html:130
 msgid "Save"
 msgstr "Enregistrer"
 
-#: templates/conversations/detail.html:142
-#: templates/conversations/detail.html:164
+#: templates/conversations/detail.html:138
+#: templates/conversations/detail.html:160
 msgid "You"
 msgstr "Vous"
 
-#: templates/conversations/detail.html:143
+#: templates/conversations/detail.html:139
 msgid "Thinking"
 msgstr "Réflexion en cours"
 
-#: templates/conversations/detail.html:181
+#: templates/conversations/detail.html:177
 msgid "AskMyData · Answer"
 msgstr "AskMyData · Réponse"
 
-#: templates/conversations/detail.html:199
+#: templates/conversations/detail.html:195
 msgid "AskMyData · Clarification needed"
 msgstr "AskMyData · Précision nécessaire"
 
-#: templates/conversations/detail.html:222
+#: templates/conversations/detail.html:218
 msgid "AskMyData · Cannot answer"
 msgstr "AskMyData · Réponse impossible"
 
-#: templates/conversations/detail.html:240
+#: templates/conversations/detail.html:236
 msgid "AskMyData · Error"
 msgstr "AskMyData · Erreur"
 
-#: templates/conversations/detail.html:253
+#: templates/conversations/detail.html:249
 msgid "Technical details"
 msgstr "Détails techniques"
 
-#: templates/conversations/detail.html:259
+#: templates/conversations/detail.html:255
 msgid "Status"
 msgstr "Statut"
 
-#: templates/conversations/detail.html:269
+#: templates/conversations/detail.html:265
 msgid "Total latency"
 msgstr "Latence totale"
 
-#: templates/conversations/detail.html:276
+#: templates/conversations/detail.html:272
 msgid "Model"
 msgstr "Modèle"
 
-#: templates/conversations/detail.html:283
+#: templates/conversations/detail.html:279
 msgid "Prompt tokens"
 msgstr "Tokens du prompt"
 
-#: templates/conversations/detail.html:290
+#: templates/conversations/detail.html:286
 msgid "Completion tokens"
 msgstr "Tokens de complétion"
 
-#: templates/conversations/detail.html:297
+#: templates/conversations/detail.html:293
 msgid "Rows returned"
 msgstr "Lignes retournées"
 
-#: templates/conversations/detail.html:305
+#: templates/conversations/detail.html:301
 msgid "Generated SQL"
 msgstr "SQL généré"
 
-#: templates/conversations/detail.html:312
+#: templates/conversations/detail.html:308
 msgid "Pipeline"
 msgstr "Pipeline"
 
-#: templates/conversations/detail.html:339
+#: templates/conversations/detail.html:335
 msgid "No messages"
 msgstr "Aucun message"
 
-#: templates/conversations/detail.html:341
+#: templates/conversations/detail.html:337
 msgid "This conversation has no messages."
 msgstr "Cette conversation ne contient aucun message."
 
-#: templates/conversations/detail.html:344
+#: templates/conversations/detail.html:340
 msgid "Ask your first question"
 msgstr "Posez votre première question"
 
-#: templates/conversations/detail.html:346
+#: templates/conversations/detail.html:342
 msgid "Ask a question about your data using natural language."
 msgstr "Posez une question sur vos données en langage naturel."
 
-#: templates/conversations/detail.html:355
+#: templates/conversations/detail.html:351
 msgid "This project is archived and read-only."
 msgstr "Ce projet est archivé et accessible en lecture seule."
 
-#: templates/conversations/detail.html:367
+#: templates/conversations/detail.html:363
 msgid "Ask a question"
 msgstr "Poser une question"
 
-#: templates/conversations/detail.html:374
+#: templates/conversations/detail.html:370
 msgid "Ask a question about your data..."
 msgstr "Posez une question sur vos données..."
 
-#: templates/conversations/detail.html:384
-#: templates/conversations/detail.html:385
+#: templates/conversations/detail.html:380
+#: templates/conversations/detail.html:381
 msgid "Ask question"
 msgstr "Poser la question"
 
@@ -948,15 +1045,673 @@ msgstr "Schéma indisponible"
 msgid "The database schema will be available when the catalog is ready."
 msgstr "Le schéma de la base de données sera disponible lorsque le catalogue sera prêt."
 
+#: templates/datasets/_badminton.html:7
+msgid "International sports analytics"
+msgstr "Analyse sportive internationale"
+
+#: templates/datasets/_badminton.html:11
+msgid "Explore historical international badminton competitions through tournament information, player performances, match results and individual game scores."
+msgstr "Explorez l’historique des compétitions internationales de badminton à travers les tournois, les performances des joueurs, les résultats des matchs et les scores des sets."
+
+#: templates/datasets/_badminton.html:17
+msgid "Matches"
+msgstr "Matchs"
+
+#: templates/datasets/_badminton.html:22
+msgid "Games"
+msgstr "Sets"
+
+#: templates/datasets/_badminton.html:27
+msgid "Coverage"
+msgstr "Période couverte"
+
+#: templates/datasets/_badminton.html:28
+msgid "2007 – July 2026"
+msgstr "2007 – juillet 2026"
+
+#: templates/datasets/_badminton.html:38 templates/datasets/_eeg.html:33
+#: templates/datasets/_olist.html:33 templates/datasets/_pagila.html:33
+msgid "What can you explore?"
+msgstr "Que pouvez-vous explorer ?"
+
+#: templates/datasets/_badminton.html:42
+msgid "Player and pair performances"
+msgstr "Performances des joueurs et des paires"
+
+#: templates/datasets/_badminton.html:45
+msgid "Match statistics and game scores"
+msgstr "Statistiques des matchs et scores des sets"
+
+#: templates/datasets/_badminton.html:48
+msgid "Tournament categories and competition rounds"
+msgstr "Catégories de tournois et tours de compétition"
+
+#: templates/datasets/_badminton.html:51
+msgid "Historical trends across disciplines"
+msgstr "Évolution historique par discipline"
+
+#: templates/datasets/_badminton.html:57 templates/datasets/_eeg.html:52
+#: templates/datasets/_olist.html:52 templates/datasets/_pagila.html:52
+msgid "Data overview"
+msgstr "Vue d’ensemble des données"
+
+#: templates/datasets/_badminton.html:60
+msgid "The dataset connects tournaments, players, pairs and match results with detailed competition and scoring information."
+msgstr "Le jeu de données relie les tournois, les joueurs, les paires et les résultats des matchs à des informations détaillées sur les compétitions et les scores."
+
+#: templates/datasets/_badminton.html:67 templates/datasets/_olist.html:62
+#: templates/datasets/_pagila.html:62
+msgid "Data entities"
+msgstr "Entités de données"
+
+#: templates/datasets/_badminton.html:68 templates/datasets/_eeg.html:63
+#: templates/datasets/_olist.html:63 templates/datasets/_pagila.html:63
+msgid "Content"
+msgstr "Contenu"
+
+#: templates/datasets/_badminton.html:75
+msgid "Tournaments, countries, categories and tiers"
+msgstr "Tournois, pays, catégories et niveaux"
+
+#: templates/datasets/_badminton.html:78
+msgid "Competition information"
+msgstr "Informations sur les compétitions"
+
+#: templates/datasets/_badminton.html:83
+msgid "Disciplines and rounds"
+msgstr "Disciplines et tours"
+
+#: templates/datasets/_badminton.html:86
+msgid "Competition structure"
+msgstr "Structure des compétitions"
+
+#: templates/datasets/_badminton.html:91
+msgid "Players and pairs"
+msgstr "Joueurs et paires"
+
+#: templates/datasets/_badminton.html:94
+msgid "Individual players and partnerships"
+msgstr "Joueurs individuels et associations en double"
+
+#: templates/datasets/_badminton.html:99
+msgid "Matches and participants"
+msgstr "Matchs et participants"
+
+#: templates/datasets/_badminton.html:102
+msgid "Match results and opponents"
+msgstr "Résultats des matchs et adversaires"
+
+#: templates/datasets/_badminton.html:107
+msgid "Games and game scores"
+msgstr "Sets et scores"
+
+#: templates/datasets/_badminton.html:110
+msgid "Detailed scoring information"
+msgstr "Informations détaillées sur les scores"
+
+#: templates/datasets/_badminton.html:119
+msgid "Disciplines"
+msgstr "Disciplines"
+
+#: templates/datasets/_badminton.html:122
+msgid "The dataset covers the five badminton disciplines."
+msgstr "Le jeu de données couvre les cinq disciplines du badminton."
+
+#: templates/datasets/_badminton.html:128
+msgid "Men's singles"
+msgstr "Simple hommes"
+
+#: templates/datasets/_badminton.html:133
+msgid "Women's singles"
+msgstr "Simple dames"
+
+#: templates/datasets/_badminton.html:138
+msgid "Men's doubles"
+msgstr "Double hommes"
+
+#: templates/datasets/_badminton.html:143
+msgid "Women's doubles"
+msgstr "Double dames"
+
+#: templates/datasets/_badminton.html:148
+msgid "Mixed doubles"
+msgstr "Double mixte"
+
+#: templates/datasets/_badminton.html:154 templates/datasets/_eeg.html:98
+#: templates/datasets/_olist.html:122 templates/datasets/_pagila.html:114
+msgid "Try these questions"
+msgstr "Exemples de questions"
+
+#: templates/datasets/_badminton.html:156 templates/datasets/_eeg.html:100
+#: templates/datasets/_olist.html:124 templates/datasets/_pagila.html:116
+msgid "Basic"
+msgstr "Simple"
+
+#: templates/datasets/_badminton.html:157 templates/datasets/_eeg.html:101
+#: templates/datasets/_olist.html:125 templates/datasets/_pagila.html:117
+msgid "Intermediate"
+msgstr "Intermédiaire"
+
+#: templates/datasets/_badminton.html:158 templates/datasets/_eeg.html:102
+#: templates/datasets/_olist.html:126 templates/datasets/_pagila.html:118
+msgid "Advanced"
+msgstr "Avancé"
+
+#: templates/datasets/_badminton.html:159 templates/datasets/_eeg.html:103
+#: templates/datasets/_olist.html:127 templates/datasets/_pagila.html:119
+msgid "Conversational"
+msgstr "Conversationnel"
+
+#: templates/datasets/_badminton.html:160 templates/datasets/_eeg.html:104
+#: templates/datasets/_olist.html:128 templates/datasets/_pagila.html:120
+msgid "Follow-up"
+msgstr "Question de suivi"
+
+#: templates/datasets/_badminton.html:163
+msgid "How many badminton matches are recorded in the dataset?"
+msgstr "Combien de matchs de badminton sont enregistrés dans le jeu de données ?"
+
+#: templates/datasets/_badminton.html:166
+msgid "How many matches are recorded for each discipline?"
+msgstr "Combien de matchs sont enregistrés pour chaque discipline ?"
+
+#: templates/datasets/_badminton.html:169
+#: templates/datasets/_badminton.html:182
+msgid "Which five players won the most men's singles matches in 2025?"
+msgstr "Quels sont les cinq joueurs ayant remporté le plus de matchs en simple hommes en 2025 ?"
+
+#: templates/datasets/_badminton.html:172
+msgid "Which mixed doubles pairs won the most matches in 2025?"
+msgstr "Quelles paires de double mixte ont remporté le plus de matchs en 2025 ?"
+
+#: templates/datasets/_badminton.html:175
+msgid "What proportion of men's singles matches in 2025 were played in three games?"
+msgstr "Quelle proportion des matchs de simple hommes en 2025 s’est jouée en trois sets ?"
+
+#: templates/datasets/_badminton.html:178
+msgid "How has the number of recorded matches evolved over time for each discipline?"
+msgstr "Comment le nombre de matchs enregistrés a-t-il évolué au fil du temps pour chaque discipline ?"
+
+#: templates/datasets/_badminton.html:185
+msgid "What was the men's singles win rate of each of these players during the same year?"
+msgstr "Quel était le taux de victoire en simple hommes de chacun de ces joueurs durant la même année ?"
+
+#: templates/datasets/_badminton.html:192 templates/datasets/_eeg.html:136
+#: templates/datasets/_olist.html:160 templates/datasets/_pagila.html:152
+msgid "Good to know"
+msgstr "Bon à savoir"
+
+#: templates/datasets/_badminton.html:196
+msgid "A match may contain multiple games. Match counts and game counts represent different statistics."
+msgstr "Un match peut comporter plusieurs sets. Le nombre de matchs et le nombre de sets correspondent à des statistiques différentes."
+
+#: templates/datasets/_badminton.html:199
+msgid "Player identities are based on source names and may contain spelling variations."
+msgstr "L’identité des joueurs repose sur les noms fournis par la source, qui peuvent présenter des variations orthographiques."
+
+#: templates/datasets/_badminton.html:202
+msgid "Player nationalities are not available in the dataset. Statistics by player nationality or country of representation cannot be calculated."
+msgstr "La nationalité des joueurs n’est pas renseignée dans le jeu de données. Il n’est donc pas possible de calculer des statistiques par nationalité ou par pays représenté."
+
+#: templates/datasets/_badminton.html:205
+msgid "Country information refers to tournament locations, not player nationalities."
+msgstr "Les informations relatives aux pays concernent les lieux des tournois et non la nationalité des joueurs."
+
+#: templates/datasets/_badminton.html:208
+msgid "Historical records may be incomplete."
+msgstr "Les données historiques peuvent être incomplètes."
+
+#: templates/datasets/_badminton.html:211
+msgid "Statistics reflect the available dataset, not official rankings or exhaustive career statistics."
+msgstr "Les statistiques reflètent les données disponibles et ne constituent ni des classements officiels ni des statistiques de carrière exhaustives."
+
+#: templates/datasets/_badminton.html:218 templates/datasets/_eeg.html:153
+#: templates/datasets/_olist.html:186 templates/datasets/_pagila.html:175
+msgid "Source"
+msgstr "Source"
+
+#: templates/datasets/_badminton.html:229 templates/datasets/_olist.html:197
+#: templates/datasets/_pagila.html:186
+msgid "License"
+msgstr "Licence"
+
+#: templates/datasets/_badminton.html:230
+msgid "No explicit reuse license specified by the source repository."
+msgstr "Aucune licence de réutilisation explicite n’est indiquée dans le dépôt source."
+
+#: templates/datasets/_badminton.html:234 templates/datasets/_olist.html:208
+msgid "Adapted to PostgreSQL for AskMyData."
+msgstr "Adapté à PostgreSQL pour AskMyData."
+
+#: templates/datasets/_eeg.html:7
+msgid "Neuroscience & healthcare"
+msgstr "Neurosciences et santé"
+
+#: templates/datasets/_eeg.html:11
+msgid "Explore synthetic electroencephalography (EEG) data combining participant characteristics, evaluation records and electrophysiological measurements."
+msgstr "Explorez des données synthétiques d’électroencéphalographie (EEG) associant les caractéristiques des participants, leurs évaluations et des mesures électrophysiologiques."
+
+#: templates/datasets/_eeg.html:17
+msgid "Participants"
+msgstr "Participants"
+
+#: templates/datasets/_eeg.html:22
+msgid "Evaluations"
+msgstr "Évaluations"
+
+#: templates/datasets/_eeg.html:37
+msgid "Demographic and clinical characteristics"
+msgstr "Caractéristiques démographiques et cliniques"
+
+#: templates/datasets/_eeg.html:40
+msgid "Diagnostic categories and evaluation activity"
+msgstr "Catégories diagnostiques et suivi des évaluations"
+
+#: templates/datasets/_eeg.html:43
+msgid "Alpha peak and power spectral density measurements"
+msgstr "Mesures du pic alpha et de la densité spectrale de puissance"
+
+#: templates/datasets/_eeg.html:46
+msgid "Relationships between participant characteristics and EEG measurements"
+msgstr "Relations entre les caractéristiques des participants et les mesures EEG"
+
+#: templates/datasets/_eeg.html:55
+msgid "The dataset combines participant characteristics, evaluation records and EEG measurements across six related tables."
+msgstr "Le jeu de données associe les caractéristiques des participants, leurs évaluations et les mesures EEG au sein de six tables liées."
+
+#: templates/datasets/_eeg.html:62
+msgid "Table"
+msgstr "Table"
+
+#: templates/datasets/_eeg.html:70
+msgid "Participant characteristics"
+msgstr "Caractéristiques des participants"
+
+#: templates/datasets/_eeg.html:74
+msgid "Evaluation records and dates"
+msgstr "Évaluations et dates associées"
+
+#: templates/datasets/_eeg.html:78
+msgid "Diagnostic categories"
+msgstr "Catégories diagnostiques"
+
+#: templates/datasets/_eeg.html:82
+msgid "Educational levels"
+msgstr "Niveaux d’études"
+
+#: templates/datasets/_eeg.html:86
+msgid "Alpha peak measurements by electrode and value type"
+msgstr "Mesures du pic alpha par électrode et type de valeur"
+
+#: templates/datasets/_eeg.html:90
+msgid "Spectral power measurements by electrode and frequency"
+msgstr "Mesures de puissance spectrale par électrode et fréquence"
+
+#: templates/datasets/_eeg.html:107
+msgid "How many participants are included in the dataset?"
+msgstr "Combien de participants sont inclus dans le jeu de données ?"
+
+#: templates/datasets/_eeg.html:110
+msgid "What is the distribution of participants by gender?"
+msgstr "Quelle est la répartition des participants par genre ?"
+
+#: templates/datasets/_eeg.html:113
+msgid "How many evaluations have been performed for each diagnostic category, including participants without a diagnosis?"
+msgstr "Combien d’évaluations ont été réalisées pour chaque catégorie diagnostique, en incluant les participants sans diagnostic ?"
+
+#: templates/datasets/_eeg.html:116
+msgid "Which participants have undergone the most evaluations?"
+msgstr "Quels participants ont réalisé le plus d’évaluations ?"
+
+#: templates/datasets/_eeg.html:119
+msgid "What is the average alpha peak value by electrode and value type?"
+msgstr "Quelle est la valeur moyenne du pic alpha par électrode et par type de valeur ?"
+
+#: templates/datasets/_eeg.html:122
+msgid "How does average power spectral density vary across frequencies and electrodes?"
+msgstr "Comment la densité spectrale de puissance moyenne varie-t-elle selon les fréquences et les électrodes ?"
+
+#: templates/datasets/_eeg.html:126
+msgid "What is the distribution of participants by diagnostic category?"
+msgstr "Quelle est la répartition des participants par catégorie diagnostique ?"
+
+#: templates/datasets/_eeg.html:129
+msgid "And how many evaluations were performed for each category?"
+msgstr "Et combien d’évaluations ont été réalisées pour chaque catégorie ?"
+
+#: templates/datasets/_eeg.html:140
+msgid "A participant can have multiple evaluations."
+msgstr "Un participant peut avoir plusieurs évaluations."
+
+#: templates/datasets/_eeg.html:143
+msgid "EEG measurements are associated with electrodes and measurement types."
+msgstr "Les mesures EEG sont associées à des électrodes et à des types de mesures."
+
+#: templates/datasets/_eeg.html:146
+msgid "All data is synthetic and must not be used to draw clinical or scientific conclusions."
+msgstr "Toutes les données sont synthétiques et ne doivent pas être utilisées pour tirer des conclusions cliniques ou scientifiques."
+
+#: templates/datasets/_eeg.html:154
+msgid "Synthetic dataset created for AskMyData."
+msgstr "Jeu de données synthétiques créé pour AskMyData."
+
+#: templates/datasets/_olist.html:7
+msgid "E-commerce & retail analytics"
+msgstr "Commerce électronique et analyse des ventes"
+
+#: templates/datasets/_olist.html:11
+msgid "Explore historical Brazilian marketplace data covering customer orders, products, sellers, payments, reviews and deliveries."
+msgstr "Explorez les données historiques d’une marketplace brésilienne : commandes, produits, vendeurs, paiements, avis clients et livraisons."
+
+#: templates/datasets/_olist.html:17
+msgid "Orders"
+msgstr "Commandes"
+
+#: templates/datasets/_olist.html:22
+msgid "Approximate number of records"
+msgstr "Nombre approximatif d’enregistrements"
+
+#: templates/datasets/_olist.html:37
+msgid "Sales and order trends"
+msgstr "Évolution des ventes et des commandes"
+
+#: templates/datasets/_olist.html:40
+msgid "Product category and seller performance"
+msgstr "Performance des catégories de produits et des vendeurs"
+
+#: templates/datasets/_olist.html:43
+msgid "Customer geographic distribution"
+msgstr "Répartition géographique des clients"
+
+#: templates/datasets/_olist.html:46
+msgid "Delivery performance and customer satisfaction"
+msgstr "Performance des livraisons et satisfaction client"
+
+#: templates/datasets/_olist.html:55
+msgid "The dataset connects orders, products, customers and sellers with payment, delivery and customer review information."
+msgstr "Le jeu de données relie les commandes, les produits, les clients et les vendeurs aux informations sur les paiements, les livraisons et les avis clients."
+
+#: templates/datasets/_olist.html:70
+msgid "Orders and order items"
+msgstr "Commandes et articles commandés"
+
+#: templates/datasets/_olist.html:73
+msgid "Transactions and purchased products"
+msgstr "Transactions et produits achetés"
+
+#: templates/datasets/_olist.html:78
+msgid "Products and categories"
+msgstr "Produits et catégories"
+
+#: templates/datasets/_olist.html:81
+msgid "Product information and category translations"
+msgstr "Informations sur les produits et traductions des catégories"
+
+#: templates/datasets/_olist.html:86
+msgid "Customers and sellers"
+msgstr "Clients et vendeurs"
+
+#: templates/datasets/_olist.html:89
+msgid "Marketplace participants"
+msgstr "Acteurs de la marketplace"
+
+#: templates/datasets/_olist.html:94
+msgid "Payments"
+msgstr "Paiements"
+
+#: templates/datasets/_olist.html:97
+msgid "Payment transactions and payment methods"
+msgstr "Transactions et moyens de paiement"
+
+#: templates/datasets/_olist.html:102
+msgid "Reviews"
+msgstr "Avis clients"
+
+#: templates/datasets/_olist.html:105
+msgid "Customer feedback and satisfaction scores"
+msgstr "Avis clients et notes de satisfaction"
+
+#: templates/datasets/_olist.html:110
+msgid "Geolocation"
+msgstr "Géolocalisation"
+
+#: templates/datasets/_olist.html:113
+msgid "Geographic information"
+msgstr "Informations géographiques"
+
+#: templates/datasets/_olist.html:131
+msgid "How many orders are recorded in the dataset?"
+msgstr "Combien de commandes sont enregistrées dans le jeu de données ?"
+
+#: templates/datasets/_olist.html:134
+msgid "How many orders are recorded for each order status?"
+msgstr "Combien de commandes sont enregistrées pour chaque statut de commande ?"
+
+#: templates/datasets/_olist.html:137
+msgid "How has the number of orders evolved month by month?"
+msgstr "Comment le nombre de commandes a-t-il évolué mois par mois ?"
+
+#: templates/datasets/_olist.html:140
+msgid "Which five Brazilian states have the most unique customers?"
+msgstr "Quels sont les cinq États brésiliens qui comptent le plus de clients distincts ?"
+
+#: templates/datasets/_olist.html:143 templates/datasets/_olist.html:150
+msgid "Which five product categories generated the highest revenue from delivered orders, excluding freight costs?"
+msgstr "Quelles sont les cinq catégories de produits ayant généré le plus de chiffre d’affaires pour les commandes livrées, hors frais de livraison ?"
+
+#: templates/datasets/_olist.html:146
+msgid "What is the average delivery time in days, from purchase to customer delivery, for delivered orders by customer state?"
+msgstr "Quel est le délai moyen de livraison en jours, entre l’achat et la réception par le client, pour les commandes livrées, par État de résidence du client ?"
+
+#: templates/datasets/_olist.html:153
+msgid "What is the average customer review score for orders containing products from each of these categories, counting each review only once per category?"
+msgstr "Quelle est la note moyenne des avis clients pour les commandes contenant des produits de chacune de ces catégories, en ne comptant chaque avis qu’une seule fois par catégorie ?"
+
+#: templates/datasets/_olist.html:164
+msgid "An order may contain multiple items and payment records."
+msgstr "Une commande peut contenir plusieurs articles et être associée à plusieurs paiements."
+
+#: templates/datasets/_olist.html:167
+msgid "Product prices, freight costs and payment amounts represent different financial measures."
+msgstr "Les prix des produits, les frais de livraison et les montants des paiements correspondent à des indicateurs financiers distincts."
+
+#: templates/datasets/_olist.html:170
+msgid "Customer identifiers and unique customer identifiers serve different purposes. A customer may place multiple orders."
+msgstr "Les identifiants clients et les identifiants uniques des clients ont des usages différents. Un même client peut passer plusieurs commandes."
+
+#: templates/datasets/_olist.html:173
+msgid "Customer reviews are associated with orders rather than individual products."
+msgstr "Les avis clients sont associés aux commandes et non aux produits individuels."
+
+#: templates/datasets/_olist.html:176
+msgid "Some records may contain missing or inconsistent values."
+msgstr "Certains enregistrements peuvent contenir des valeurs manquantes ou incohérentes."
+
+#: templates/datasets/_olist.html:179
+msgid "The dataset represents historical activity, not current marketplace performance."
+msgstr "Le jeu de données représente une activité historique et non les performances actuelles de la marketplace."
+
+#: templates/datasets/_pagila.html:7
+msgid "Film rental business"
+msgstr "Location de films"
+
+#: templates/datasets/_pagila.html:11
+msgid "Explore a sample DVD rental business, from its film inventory and customer activity to rental transactions and payments."
+msgstr "Explorez les données d’une entreprise fictive de location de DVD : stock de films, activité des clients, locations et paiements."
+
+#: templates/datasets/_pagila.html:17
+msgid "Customers"
+msgstr "Clients"
+
+#: templates/datasets/_pagila.html:27
+msgid "Dataset version"
+msgstr "Version du jeu de données"
+
+#: templates/datasets/_pagila.html:37
+msgid "Film popularity and rental activity"
+msgstr "Popularité des films et activité de location"
+
+#: templates/datasets/_pagila.html:40
+msgid "Customer spending and geographic distribution"
+msgstr "Dépenses et répartition géographique des clients"
+
+#: templates/datasets/_pagila.html:43
+msgid "Revenue by film category"
+msgstr "Chiffre d’affaires par catégorie de films"
+
+#: templates/datasets/_pagila.html:46
+msgid "Actors, films and cast relationships"
+msgstr "Acteurs, films et distributions artistiques"
+
+#: templates/datasets/_pagila.html:55
+msgid "The dataset connects films, customers, inventory, rentals and payments to represent the operations of a film rental business."
+msgstr "Le jeu de données relie les films, les clients, les stocks, les locations et les paiements pour représenter l’activité d’une entreprise de location de films."
+
+#: templates/datasets/_pagila.html:70
+msgid "Films and categories"
+msgstr "Films et catégories"
+
+#: templates/datasets/_pagila.html:73
+msgid "Film information and genres"
+msgstr "Informations sur les films et leurs genres"
+
+#: templates/datasets/_pagila.html:78
+msgid "Actors and film casts"
+msgstr "Acteurs et distributions artistiques"
+
+#: templates/datasets/_pagila.html:81
+msgid "Actors and their films"
+msgstr "Acteurs et films associés"
+
+#: templates/datasets/_pagila.html:86
+msgid "Customers and stores"
+msgstr "Clients et magasins"
+
+#: templates/datasets/_pagila.html:89
+msgid "Customer and store information"
+msgstr "Informations sur les clients et les magasins"
+
+#: templates/datasets/_pagila.html:94
+msgid "Inventory and rentals"
+msgstr "Stocks et locations"
+
+#: templates/datasets/_pagila.html:97
+msgid "Available film copies and rental transactions"
+msgstr "Exemplaires de films disponibles et transactions de location"
+
+#: templates/datasets/_pagila.html:102
+msgid "Payments and staff"
+msgstr "Paiements et personnel"
+
+#: templates/datasets/_pagila.html:105
+msgid "Financial transactions and employees"
+msgstr "Transactions financières et employés"
+
+#: templates/datasets/_pagila.html:123
+msgid "How many customers are registered?"
+msgstr "Combien de clients sont enregistrés ?"
+
+#: templates/datasets/_pagila.html:126
+msgid "What is the total amount of all payments?"
+msgstr "Quel est le montant total de l’ensemble des paiements ?"
+
+#: templates/datasets/_pagila.html:129
+msgid "Which five films have been rented most frequently?"
+msgstr "Quels sont les cinq films les plus loués ?"
+
+#: templates/datasets/_pagila.html:132
+msgid "Which countries have the most customers?"
+msgstr "Quels pays comptent le plus de clients ?"
+
+#: templates/datasets/_pagila.html:135
+msgid "Which five film categories generate the most revenue based on payment amounts?"
+msgstr "Quelles sont les cinq catégories de films qui génèrent le plus de chiffre d’affaires, sur la base des montants des paiements ?"
+
+#: templates/datasets/_pagila.html:138
+msgid "What was the revenue generated by the Sports category in May 2022?"
+msgstr "Quel chiffre d’affaires a été généré par la catégorie Sports en mai 2022 ?"
+
+#: templates/datasets/_pagila.html:142
+msgid "Who are the five customers with the highest total payments?"
+msgstr "Quels sont les cinq clients dont le montant total des paiements est le plus élevé ?"
+
+#: templates/datasets/_pagila.html:145
+msgid "Which of these customers made the most payments?"
+msgstr "Lequel de ces clients a effectué le plus grand nombre de paiements ?"
+
+#: templates/datasets/_pagila.html:156
+msgid "Rental dates and payment dates represent different business events."
+msgstr "Les dates de location et les dates de paiement correspondent à des événements distincts."
+
+#: templates/datasets/_pagila.html:159
+msgid "A film may have multiple inventory copies."
+msgstr "Un film peut être disponible en plusieurs exemplaires."
+
+#: templates/datasets/_pagila.html:162
+msgid "A film may belong to multiple categories and feature multiple actors."
+msgstr "Un film peut appartenir à plusieurs catégories et réunir plusieurs acteurs."
+
+#: templates/datasets/_pagila.html:165
+msgid "The currency of payment amounts is not explicitly defined in the dataset."
+msgstr "La devise des montants des paiements n’est pas explicitement définie dans le jeu de données."
+
+#: templates/datasets/_pagila.html:168
+msgid "The data represents a sample business, not a real company."
+msgstr "Les données représentent une entreprise fictive et non une entreprise réelle."
+
+#: templates/datasets/index.html:10
+msgid "Explore datasets"
+msgstr "Explorer les jeux de données"
+
+#: templates/datasets/index.html:13
+msgid "Discover the datasets available in AskMyData Public Demo."
+msgstr "Découvrez les jeux de données disponibles dans la démo publique d’AskMyData."
+
+#: templates/datasets/index.html:38
+msgid "Getting started"
+msgstr "Premiers pas"
+
+#: templates/datasets/index.html:43 templates/landing.html:187
+msgid "Choose a dataset"
+msgstr "Choisissez un jeu de données"
+
+#: templates/datasets/index.html:45
+msgid "Explore the available data and find a domain that interests you."
+msgstr "Explorez les données disponibles et choisissez un domaine qui vous intéresse."
+
+#: templates/datasets/index.html:50
+msgid "Create a project"
+msgstr "Créez un projet"
+
+#: templates/datasets/index.html:52
+msgid "Select your dataset and the tables you want to explore."
+msgstr "Sélectionnez votre jeu de données et les tables que vous souhaitez explorer."
+
+#: templates/datasets/index.html:57 templates/landing.html:253
+msgid "Ask questions"
+msgstr "Posez vos questions"
+
+#: templates/datasets/index.html:59
+msgid "Try the examples below or ask your own questions."
+msgstr "Essayez les exemples ci-dessous ou posez vos propres questions."
+
+#: templates/datasets/index.html:65
+msgid "To try the example questions, make sure the required tables are included in your project. You can select all tables to explore the entire dataset."
+msgstr "Pour essayer les exemples de questions, assurez-vous que les tables nécessaires sont incluses dans votre projet. Vous pouvez sélectionner toutes les tables pour explorer l’intégralité du jeu de données."
+
+#: templates/datasets/index.html:71
+msgid "Dataset navigation"
+msgstr "Navigation entre les jeux de données"
+
 #: templates/landing.html:13
 msgid "Ask questions in natural language and get answers from your data with a controlled, read-only query pipeline."
 msgstr "Posez des questions en langage naturel et obtenez des réponses à partir de vos données grâce à un pipeline de requêtes contrôlé et en lecture seule."
 
-#: templates/landing.html:27 templates/landing.html:529
+#: templates/landing.html:27 templates/landing.html:772
 msgid "AskMyData home"
 msgstr "Accueil AskMyData"
 
-#: templates/landing.html:40 templates/landing.html:131
+#: templates/landing.html:40 templates/landing.html:150
 msgid "How it works"
 msgstr "Comment ça marche"
 
@@ -968,176 +1723,285 @@ msgstr "Sécurité"
 msgid "Technology"
 msgstr "Technologie"
 
-#: templates/landing.html:77 templates/landing.html:111
-msgid "Sign in"
-msgstr "Se connecter"
+#: templates/landing.html:52
+msgid "Demo"
+msgstr "Démo"
 
-#: templates/landing.html:88
+#: templates/landing.html:93
 msgid "Natural language data exploration"
 msgstr "Exploration de données en langage naturel"
 
-#: templates/landing.html:92
+#: templates/landing.html:97
 msgid "Ask questions. Get answers from your data."
 msgstr "Posez des questions. Obtenez des réponses à partir de vos données."
 
-#: templates/landing.html:96
+#: templates/landing.html:101
 msgid "Connect your data, define what AskMyData can access, and explore it using natural language."
 msgstr "Connectez vos données, définissez ce à quoi AskMyData peut accéder et explorez-les en langage naturel."
 
-#: templates/landing.html:107 templates/landing.html:517
-msgid "Try the demo"
-msgstr "Essayer la démo"
+#: templates/landing.html:127
+msgid "Try AskMyData with four ready-to-use datasets. Access is granted by invitation."
+msgstr "Découvrez AskMyData avec quatre jeux de données prêts à l'emploi. L'accès se fait sur invitation."
 
-#: templates/landing.html:120
+#: templates/landing.html:139
 msgid "AskMyData conversation showing rental revenue analysis and a contextual follow-up question"
 msgstr "Conversation AskMyData présentant une analyse des revenus locatifs et une question de suivi contextuelle"
 
-#: templates/landing.html:134
+#: templates/landing.html:153
 msgid "From your data to an answer"
 msgstr "De vos données à une réponse"
 
-#: templates/landing.html:138
+#: templates/landing.html:157
 msgid "AskMyData turns natural language questions into a controlled query workflow."
 msgstr "AskMyData transforme vos questions en langage naturel en un processus de requête contrôlé."
 
-#: templates/landing.html:166
+#: templates/landing.html:189
 msgid "Connect your data"
 msgstr "Connectez vos données"
 
-#: templates/landing.html:169
-msgid "Connect a supported data source to your project."
-msgstr "Connectez une source de données prise en charge à votre projet."
-
-#: templates/landing.html:194
-msgid "Define the scope"
-msgstr "Définissez le périmètre"
+#: templates/landing.html:195
+msgid "Create a project using one of the four preconfigured datasets."
+msgstr "Créez un projet à partir de l'un des quatre jeux de données préconfigurés."
 
 #: templates/landing.html:197
-msgid "Choose the tables AskMyData is allowed to use for exploration."
-msgstr "Choisissez les tables qu'AskMyData est autorisé à utiliser pour l'exploration."
+msgid "Connect a PostgreSQL database to your project."
+msgstr "Connectez une base de données PostgreSQL à votre projet."
 
-#: templates/landing.html:221
-msgid "Ask questions"
-msgstr "Posez vos questions"
+#: templates/landing.html:223
+msgid "Build your catalog"
+msgstr "Construisez votre catalogue"
 
-#: templates/landing.html:224
-msgid "Explore your data using natural language instead of writing SQL."
-msgstr "Explorez vos données en langage naturel plutôt que d'écrire du SQL."
+#: templates/landing.html:226
+msgid "Select tables and build a Knowledge Catalog enriched with business context."
+msgstr "Sélectionnez les tables et construisez un catalogue de connaissances enrichi par le contexte métier."
 
-#: templates/landing.html:249
+#: templates/landing.html:256
+msgid "Explore your data using natural language and ask contextual follow-up questions."
+msgstr "Explorez vos données en langage naturel et posez des questions complémentaires en tenant compte du contexte de la conversation."
+
+#: templates/landing.html:284
 msgid "Get answers"
 msgstr "Obtenez des réponses"
 
-#: templates/landing.html:252
-msgid "AskMyData validates and executes read-only SQL before producing an answer."
-msgstr "AskMyData valide et exécute des requêtes SQL en lecture seule avant de produire une réponse."
+#: templates/landing.html:287
+msgid "AskMyData generates, validates and executes read-only SQL to produce an answer."
+msgstr "AskMyData génère, valide et exécute des requêtes SQL en lecture seule pour produire une réponse."
 
-#: templates/landing.html:263 templates/landing.html:397
-#: templates/landing.html:438 templates/landing.html:493
+#: templates/landing.html:298 templates/landing.html:444
+#: templates/landing.html:496 templates/landing.html:616
+#: templates/landing.html:724
 msgid "Back to top"
 msgstr "Retour en haut"
 
-#: templates/landing.html:270
+#: templates/landing.html:305
 msgid "Controlled by design"
 msgstr "Contrôlé par conception"
 
-#: templates/landing.html:273
+#: templates/landing.html:308
 msgid "Built for controlled data exploration"
 msgstr "Conçu pour une exploration contrôlée des données"
 
-#: templates/landing.html:277
+#: templates/landing.html:312
 msgid "AskMyData keeps the query pipeline constrained from question to execution."
 msgstr "AskMyData maintient le pipeline de requêtes sous contrôle, de la question jusqu'à l'exécution."
 
-#: templates/landing.html:301
+#: templates/landing.html:336
 msgid "Read-only by design"
 msgstr "Lecture seule par conception"
 
-#: templates/landing.html:303
-msgid "Queries are restricted to read-only operations. AskMyData cannot modify the connected data."
-msgstr "Les requêtes sont limitées aux opérations en lecture seule. AskMyData ne peut pas modifier les données connectées."
-
-#: templates/landing.html:329
+#: templates/landing.html:363
 msgid "Controlled data scope"
 msgstr "Périmètre de données contrôlé"
 
-#: templates/landing.html:331
-msgid "You choose which tables belong to the Catalog Scope. Generated queries are restricted to that scope."
-msgstr "Vous choisissez les tables incluses dans le Catalog Scope. Les requêtes générées sont limitées à ce périmètre."
+#: templates/landing.html:365
+msgid "Generated queries are restricted to the tables selected for your project."
+msgstr "Les requêtes générées sont limitées aux tables sélectionnées pour votre projet."
 
-#: templates/landing.html:357
+#: templates/landing.html:391
 msgid "SQL validation before execution"
 msgstr "Validation du SQL avant exécution"
 
-#: templates/landing.html:359
-msgid "Generated SQL is validated before it can reach the database."
-msgstr "Le SQL généré est validé avant de pouvoir atteindre la base de données."
+#: templates/landing.html:393
+msgid "Generated SQL is validated before execution against the connected data source."
+msgstr "Les requêtes SQL générées sont validées avant leur exécution sur la source de données connectée."
 
-#: templates/landing.html:384
-msgid "Clarifies instead of guessing"
-msgstr "Demande des précisions plutôt que de supposer"
+#: templates/landing.html:418
+msgid "Question clarification"
+msgstr "Clarification des questions"
 
-#: templates/landing.html:386
-msgid "Ambiguous questions can trigger clarification, while questions outside the available data are rejected."
-msgstr "Les questions ambiguës peuvent déclencher une demande de clarification, tandis que celles qui dépassent les données disponibles sont rejetées."
-
-#: templates/landing.html:404
-msgid "Your data, your scope"
-msgstr "Vos données, votre périmètre"
-
-#: templates/landing.html:407
-msgid "Decide what AskMyData can explore"
-msgstr "Décidez de ce qu'AskMyData peut explorer"
-
-#: templates/landing.html:411
-msgid "Select the tables that belong to your project's Catalog Scope. AskMyData uses that scope to build contextual knowledge and constrain generated queries."
-msgstr "Sélectionnez les tables appartenant au Catalog Scope de votre projet. AskMyData utilise ce périmètre pour construire les connaissances contextuelles et limiter les requêtes générées."
-
-#: templates/landing.html:419
-msgid "The result is a query environment grounded in the data you explicitly selected."
-msgstr "Vous obtenez ainsi un environnement de requête fondé sur les données que vous avez explicitement sélectionnées."
+#: templates/landing.html:420
+msgid "AskMyData can request clarification when a question is ambiguous or reject questions outside the available data."
+msgstr "AskMyData peut demander des précisions lorsqu'une question est ambiguë ou rejeter les questions qui dépassent le périmètre des données disponibles."
 
 #: templates/landing.html:430
-msgid "AskMyData project creation showing the selection of tables included in the project's data scope"
-msgstr "Création d'un projet AskMyData montrant la sélection des tables incluses dans le périmètre de données du projet"
+msgid "AI-generated answers"
+msgstr "Réponses générées par l'IA"
 
-#: templates/landing.html:445
+#: templates/landing.html:433
+msgid "AskMyData uses language models to interpret questions, generate SQL and formulate answers. Although queries are validated before execution, generated answers may contain errors and should be verified when accuracy matters."
+msgstr "AskMyData utilise des modèles de langage pour interpréter les questions, générer des requêtes SQL et formuler des réponses. Bien que les requêtes soient validées avant leur exécution, les réponses générées peuvent contenir des erreurs et doivent être vérifiées lorsque leur exactitude est importante."
+
+#: templates/landing.html:452
+msgid "Your data, your context"
+msgstr "Vos données, votre contexte"
+
+#: templates/landing.html:456
+msgid "Give AskMyData the context it needs"
+msgstr "Donnez à AskMyData le contexte dont il a besoin"
+
+#: templates/landing.html:460
+msgid "Select the tables AskMyData is allowed to explore and use business context to help interpret your data."
+msgstr "Sélectionnez les tables qu'AskMyData est autorisé à explorer et utilisez le contexte métier pour faciliter l'interprétation de vos données."
+
+#: templates/landing.html:467
+msgid "AskMyData builds a Knowledge Catalog combining database structure, relationships and AI-generated semantic metadata to guide SQL generation."
+msgstr "AskMyData construit un catalogue de connaissances associant la structure de la base de données, les relations et les métadonnées sémantiques générées par l'IA pour guider la génération des requêtes SQL."
+
+#: templates/landing.html:476
+msgid "In the public demo, business context is already provided for each dataset."
+msgstr "Dans la démo publique, le contexte métier est déjà renseigné pour chaque jeu de données."
+
+#: templates/landing.html:488
+msgid "AskMyData project creation showing business context and table selection for the Knowledge Catalog"
+msgstr "Création d'un projet AskMyData présentant le contexte métier et la sélection des tables du catalogue de connaissances"
+
+#: templates/landing.html:503
 msgid "Current technology"
 msgstr "Technologies actuelles"
 
-#: templates/landing.html:448
+#: templates/landing.html:506
 msgid "Built to evolve"
 msgstr "Conçu pour évoluer"
 
-#: templates/landing.html:452
-msgid "AskMyData currently uses PostgreSQL and OpenAI models, with extensible interfaces designed for additional integrations."
-msgstr "AskMyData utilise actuellement PostgreSQL et les modèles OpenAI, avec des interfaces extensibles conçues pour accueillir de nouvelles intégrations."
+#: templates/landing.html:510
+msgid "A modular application combining data exploration, AI-powered query generation and production-oriented engineering practices."
+msgstr "Une application modulaire associant exploration des données, génération de requêtes par l'IA et pratiques d'ingénierie adaptées à la mise en production."
 
-#: templates/landing.html:468
-msgid "Currently supported. Additional data source connectors are planned."
-msgstr "Actuellement pris en charge. D'autres connecteurs de sources de données sont prévus."
+#: templates/landing.html:521
+msgid "Application"
+msgstr "Application"
 
-#: templates/landing.html:477
-msgid "AI model provider"
-msgstr "Fournisseur de modèles d'IA"
+#: templates/landing.html:527
+msgid "Modular monolith architecture."
+msgstr "Architecture monolithique modulaire."
 
-#: templates/landing.html:483
-msgid "Currently supported. Additional model providers are planned."
-msgstr "Actuellement pris en charge. D'autres fournisseurs de modèles sont prévus."
+#: templates/landing.html:539
+msgid "Schema discovery, knowledge catalogs and read-only queries."
+msgstr "Découverte des schémas, catalogues de connaissances et requêtes en lecture seule."
 
-#: templates/landing.html:499
+#: templates/landing.html:548
+msgid "Artificial intelligence"
+msgstr "Intelligence artificielle"
+
+#: templates/landing.html:554
+msgid "Semantic enrichment, SQL generation and natural language answers."
+msgstr "Enrichissement sémantique, génération de requêtes SQL et réponses en langage naturel."
+
+#: templates/landing.html:563
+msgid "Infrastructure"
+msgstr "Infrastructure"
+
+#: templates/landing.html:569
+msgid "Containerized application and deployment infrastructure."
+msgstr "Application conteneurisée et infrastructure de déploiement."
+
+#: templates/landing.html:578
+msgid "Quality and CI"
+msgstr "Qualité et intégration continue"
+
+#: templates/landing.html:584
+msgid "Automated testing, linting and continuous integration."
+msgstr "Tests automatisés, analyse statique du code et intégration continue."
+
+#: templates/landing.html:593
+msgid "Observability"
+msgstr "Observabilité"
+
+#: templates/landing.html:599
+msgid "Execution traces and metrics, complemented by structured application logging."
+msgstr "Traces d'exécution et métriques, complétées par une journalisation structurée de l'application."
+
+#: templates/landing.html:608
+msgid "Extensible interfaces are designed to support additional data sources and AI model providers."
+msgstr "Les interfaces extensibles sont conçues pour intégrer de nouvelles sources de données et de nouveaux fournisseurs de modèles d'IA."
+
+#: templates/landing.html:625
+msgid "Public Demo"
+msgstr "Démo publique"
+
+#: templates/landing.html:629
+msgid "Explore four ready-to-use datasets"
+msgstr "Explorez quatre jeux de données prêts à l'emploi"
+
+#: templates/landing.html:633
+msgid "Discover AskMyData through different analytical domains. No personal database or connection credentials are required."
+msgstr "Découvrez AskMyData à travers différents domaines d'analyse. Aucune base de données personnelle ni aucun identifiant de connexion à une base de données ne sont nécessaires."
+
+#: templates/landing.html:650
+msgid "599 customers"
+msgstr "599 clients"
+
+#: templates/landing.html:654
+msgid "Explore films, rentals, customers and revenue."
+msgstr "Explorez les films, les locations, les clients et les revenus."
+
+#: templates/landing.html:666
+msgid "99,441 orders"
+msgstr "99 441 commandes"
+
+#: templates/landing.html:670
+msgid "Analyze sales, deliveries, payments and customer reviews."
+msgstr "Analysez les ventes, les livraisons, les paiements et les avis clients."
+
+#: templates/landing.html:682
+msgid "105,147 matches"
+msgstr "105 147 matchs"
+
+#: templates/landing.html:686
+msgid "Explore international tournaments, players and match results."
+msgstr "Explorez les tournois internationaux, les joueurs et les résultats des matchs."
+
+#: templates/landing.html:692
+msgid "Neuroscience"
+msgstr "Neurosciences"
+
+#: templates/landing.html:698
+msgid "100 synthetic participants"
+msgstr "100 participants fictifs"
+
+#: templates/landing.html:702
+msgid "Explore evaluations and electrophysiological measurements."
+msgstr "Explorez les évaluations et les mesures électrophysiologiques."
+
+#: templates/landing.html:709
+msgid "Each dataset includes an overview, important data limitations and example questions to help you get started."
+msgstr "Chaque jeu de données comprend une présentation, les principales limites des données et des exemples de questions pour vous aider à démarrer."
+
+#: templates/landing.html:717
+msgid "Access is granted by invitation. Usage limits apply."
+msgstr "L'accès se fait sur invitation. Des limites d'utilisation s'appliquent."
+
+#: templates/landing.html:731
 msgid "Explore with AskMyData"
 msgstr "Explorez avec AskMyData"
 
-#: templates/landing.html:502
+#: templates/landing.html:734
 msgid "Ask your data, not your database."
 msgstr "Interrogez vos données, pas votre base de données."
 
-#: templates/landing.html:506
+#: templates/landing.html:739
+msgid "Discover the application through its public demo and explore data using natural language."
+msgstr "Découvrez l'application grâce à sa démo publique et explorez les données en langage naturel."
+
+#: templates/landing.html:744
 msgid "Explore your project's data using natural language through a controlled, read-only query workflow."
 msgstr "Explorez les données de votre projet en langage naturel grâce à un processus de requête contrôlé et en lecture seule."
 
-#: templates/landing.html:557
+#: templates/landing.html:783
+msgid "An independent portfolio project by Marine Pernici"
+msgstr "Un projet de portfolio indépendant réalisé par Marine Pernici"
+
+#: templates/landing.html:807
 msgid "Contact"
 msgstr "Contact"
 
@@ -1145,44 +2009,44 @@ msgstr "Contact"
 msgid "Manage your data exploration projects."
 msgstr "Gérez vos projets d’exploration de données."
 
-#: templates/projects/project_list.html:42
+#: templates/projects/project_list.html:48
 msgid "Active projects ready for data exploration."
 msgstr "Projets actifs prêts pour l’exploration des données."
 
-#: templates/projects/project_list.html:70
+#: templates/projects/project_list.html:76
 msgid "Open"
 msgstr "Ouvrir"
 
-#: templates/projects/project_list.html:83
-#: templates/projects/project_list.html:102
+#: templates/projects/project_list.html:89
+#: templates/projects/project_list.html:108
 msgid "Setup in progress"
 msgstr "Configuration en cours"
 
-#: templates/projects/project_list.html:85
+#: templates/projects/project_list.html:91
 msgid "Projects that still need to be configured."
 msgstr "Projets dont la configuration doit être finalisée."
 
-#: templates/projects/project_list.html:138
+#: templates/projects/project_list.html:144
 msgid "Delete"
 msgstr "Supprimer"
 
-#: templates/projects/project_list.html:154
+#: templates/projects/project_list.html:160
 msgid "Read-only projects kept for reference."
 msgstr "Projets en lecture seule conservés à titre de référence."
 
-#: templates/projects/project_list.html:180
+#: templates/projects/project_list.html:186
 msgid "View"
 msgstr "Consulter"
 
-#: templates/projects/project_list.html:192
+#: templates/projects/project_list.html:198
 msgid "Restore"
 msgstr "Restaurer"
 
-#: templates/projects/project_list.html:222
+#: templates/projects/project_list.html:228
 msgid "No projects yet"
 msgstr "Aucun projet pour le moment"
 
-#: templates/projects/project_list.html:225
+#: templates/projects/project_list.html:231
 msgid "Create your first project to connect a data source and start exploring your data."
 msgstr "Créez votre premier projet pour connecter une source de données et commencer à explorer vos données."
 
@@ -1198,19 +2062,19 @@ msgstr "Sélectionnez un jeu de données de démonstration. Les paramètres de c
 msgid "Enter the connection details for your PostgreSQL database."
 msgstr "Saisissez les informations de connexion à votre base de données PostgreSQL."
 
-#: templates/projects/project_setup.html:64
+#: templates/projects/project_setup.html:58
 msgid "Project info"
 msgstr "Informations du projet"
 
-#: templates/projects/project_setup.html:67
+#: templates/projects/project_setup.html:61
 msgid "Give your project a name and an optional description."
 msgstr "Donnez un nom à votre projet et ajoutez éventuellement une description."
 
-#: templates/projects/project_setup.html:82
+#: templates/projects/project_setup.html:76
 msgid "Cancel"
 msgstr "Annuler"
 
-#: templates/projects/project_setup.html:86
+#: templates/projects/project_setup.html:80
 msgid "Test and continue"
 msgstr "Tester et continuer"
 
@@ -1256,14 +2120,60 @@ msgstr "Bon retour parmi nous"
 msgid "Sign in to continue to AskMyData."
 msgstr "Connectez-vous pour continuer sur AskMyData."
 
+#: templates/registration/login.html:117
+msgid "Don't have an account?"
+msgstr "Vous n'avez pas de compte ?"
+
+#~ msgid "Tell us a little about yourself and why you would like to try AskMyData. Requests are reviewed before an invitation is issued."
+#~ msgstr "Présentez-vous brièvement et expliquez pourquoi vous souhaitez essayer AskMyData. Chaque demande est examinée avant l'envoi d'une invitation."
+
+#~ msgid "Explore AskMyData using preconfigured datasets."
+#~ msgstr "Découvrez AskMyData à partir de jeux de données préconfigurés."
+
+#~ msgid "Try the demo"
+#~ msgstr "Essayer la démo"
+
+#~ msgid "Connect a supported data source to your project."
+#~ msgstr "Connectez une source de données prise en charge à votre projet."
+
+#~ msgid "Define the scope"
+#~ msgstr "Définissez le périmètre"
+
+#~ msgid "Queries are restricted to read-only operations. AskMyData cannot modify the connected data."
+#~ msgstr "Les requêtes sont limitées aux opérations en lecture seule. AskMyData ne peut pas modifier les données connectées."
+
+#~ msgid "You choose which tables belong to the Catalog Scope. Generated queries are restricted to that scope."
+#~ msgstr "Vous choisissez les tables incluses dans le Catalog Scope. Les requêtes générées sont limitées à ce périmètre."
+
+#~ msgid "Clarifies instead of guessing"
+#~ msgstr "Demande des précisions plutôt que de supposer"
+
+#~ msgid "Decide what AskMyData can explore"
+#~ msgstr "Décidez de ce qu'AskMyData peut explorer"
+
+#~ msgid "Select the tables that belong to your project's Catalog Scope. AskMyData uses that scope to build contextual knowledge and constrain generated queries."
+#~ msgstr "Sélectionnez les tables appartenant au Catalog Scope de votre projet. AskMyData utilise ce périmètre pour construire les connaissances contextuelles et limiter les requêtes générées."
+
+#~ msgid "The result is a query environment grounded in the data you explicitly selected."
+#~ msgstr "Vous obtenez ainsi un environnement de requête fondé sur les données que vous avez explicitement sélectionnées."
+
+#~ msgid "AskMyData currently uses PostgreSQL and OpenAI models, with extensible interfaces designed for additional integrations."
+#~ msgstr "AskMyData utilise actuellement PostgreSQL et les modèles OpenAI, avec des interfaces extensibles conçues pour accueillir de nouvelles intégrations."
+
+#~ msgid "Currently supported. Additional data source connectors are planned."
+#~ msgstr "Actuellement pris en charge. D'autres connecteurs de sources de données sont prévus."
+
+#~ msgid "AI model provider"
+#~ msgstr "Fournisseur de modèles d'IA"
+
+#~ msgid "Currently supported. Additional model providers are planned."
+#~ msgstr "Actuellement pris en charge. D'autres fournisseurs de modèles sont prévus."
+
 #~ msgid "Knowledge catalog"
 #~ msgstr "Catalogue sémantique"
 
 #~ msgid "Configure data source"
 #~ msgstr "Configurer la source de données"
-
-#~ msgid "Connect a PostgreSQL database to your project."
-#~ msgstr "Connectez une base de données PostgreSQL à votre projet."
 
 #~ msgid "Public demo access is coming soon"
 #~ msgstr "L'accès à la démo publique sera bientôt disponible"

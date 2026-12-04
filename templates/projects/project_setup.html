@@ -38,13 +38,7 @@
                     </div>
                 </div>
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-error">
-                            <p>{{ message }}</p>
-                        </div>
-                    {% endfor %}
-                {% endif %}
+                {% include "components/messages.html" %}
 
                 {% if data_source_form.non_field_errors %}
                     <div class="alert alert-error">
