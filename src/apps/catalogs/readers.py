@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from apps.catalogs.exceptions import CatalogNotReadyError
 from apps.catalogs.models import (
     KnowledgeCatalog as KnowledgeCatalogModel,
@@ -38,4 +40,7 @@ class CatalogReader:
                 "Current catalog snapshot does not exist."
             ) from exc
 
-        return self._deserializer.deserialize(snapshot.schema_data)
+        return replace(
+            self._deserializer.deserialize(snapshot.schema_data),
+            version=snapshot.version,
+        )

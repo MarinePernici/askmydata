@@ -16,6 +16,7 @@ from config.observability import (
 )
 from query_engine.exceptions import SQLValidationError
 from query_engine.orchestrator import QueryOrchestrator
+from query_engine.result_serializer import serialize_result_preview
 from query_engine.types import (
     CannotAnswerResult,
     ClarificationResult,
@@ -56,10 +57,6 @@ class QuestionRunService:
         if conversation.project_id != project.id:
             raise ValueError("Conversation does not belong to project.")
 
-        history = self._conversation_service.get_history(
-            conversation=conversation,
-        )
-
         user_message = self._conversation_service.add_message(
             conversation=conversation,
             role=Message.Role.USER,
@@ -88,7 +85,6 @@ class QuestionRunService:
                 project=project,
                 conversation=conversation,
                 question=question,
-                history=history,
                 question_run=question_run,
                 started_perf_counter=started_perf_counter,
             )
@@ -98,13 +94,17 @@ class QuestionRunService:
         project: Project,
         conversation: Conversation,
         question: str,
-        history,
         question_run: QuestionRun,
         started_perf_counter: float,
     ) -> QueryRunResult | ClarificationResult | CannotAnswerResult:
         try:
             catalog = self._catalog_reader.get_current(
                 project=project,
+            )
+            history = self._conversation_service.get_history(
+                conversation=conversation,
+                catalog_version=catalog.version,
+                before_sequence_number=(question_run.user_message.sequence_number),
             )
 
             config = project.data_source.to_connection_config()
@@ -271,6 +271,10 @@ class QuestionRunService:
             started_perf_counter=started_perf_counter,
         )
         question_run.row_count = len(result.execution.rows)
+        question_run.catalog_version = catalog.version
+        question_run.result_preview = serialize_result_preview(
+            result.execution,
+        )
         question_run.save(
             update_fields=[
                 "assistant_message",
@@ -278,6 +282,8 @@ class QuestionRunService:
                 "completed_at",
                 "latency_ms",
                 "row_count",
+                "catalog_version",
+                "result_preview",
                 "model_name",
                 "prompt_tokens",
                 "completion_tokens",

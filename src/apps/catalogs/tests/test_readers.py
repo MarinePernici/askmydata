@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from django.test import TestCase
 
 from apps.catalogs.exceptions import CatalogNotReadyError
@@ -74,7 +76,7 @@ class CatalogReaderTests(TestCase):
 
         self.assertEqual(
             result,
-            domain_catalog,
+            replace(domain_catalog, version=2),
         )
 
     def test_get_current_raises_when_project_has_no_catalog(self):
@@ -191,6 +193,7 @@ class CatalogReaderTests(TestCase):
             result.business_context,
             "Active catalog context.",
         )
+        self.assertEqual(result.version, 2)
 
     def test_get_current_supports_legacy_snapshot_without_business_context(self):
         project = create_test_project(
@@ -215,3 +218,5 @@ class CatalogReaderTests(TestCase):
         result = CatalogReader().get_current(project)
 
         self.assertEqual(result.business_context, "")
+
+        self.assertEqual(result.version, 1)

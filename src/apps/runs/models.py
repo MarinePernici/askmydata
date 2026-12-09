@@ -58,6 +58,16 @@ class QuestionRun(models.Model):
 
     row_count = models.PositiveIntegerField(null=True, blank=True)
 
+    result_preview = models.JSONField(
+        null=True,
+        blank=True,
+    )
+
+    catalog_version = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+    )
+
     error_code = models.CharField(
         max_length=100,
         blank=True,

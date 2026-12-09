@@ -1,9 +1,13 @@
 from django.test import TestCase
 
 from apps.conversations.models import Conversation, Message
-from apps.conversations.services import ConversationService
+from apps.conversations.services import (
+    MAX_HISTORY_RESULT_PREVIEWS,
+    ConversationService,
+)
 from apps.projects.tests.factories import create_test_project
 from apps.runs.models import QuestionRun
+from query_engine.result_serializer import MAX_PREVIEW_BYTES
 from query_engine.types import ConversationMessage
 
 
@@ -19,6 +23,42 @@ class ConversationServiceTests(TestCase):
         )
 
         self.service = ConversationService()
+
+    def create_completed_exchange(
+        self,
+        value="health_beauty",
+        catalog_version=1,
+        status=QuestionRun.Status.COMPLETED,
+        conversation=None,
+    ):
+        conversation = conversation or self.conversation
+
+        user_message = self.service.add_message(
+            conversation=conversation,
+            role=Message.Role.USER,
+            content="What is the top category?",
+        )
+
+        assistant_message = self.service.add_message(
+            conversation=conversation,
+            role=Message.Role.ASSISTANT,
+            content="The top category is Health & beauty.",
+        )
+
+        return QuestionRun.objects.create(
+            project=conversation.project,
+            conversation=conversation,
+            user_message=user_message,
+            assistant_message=assistant_message,
+            status=status,
+            catalog_version=catalog_version,
+            result_preview={
+                "columns": ["category"],
+                "rows": [[value]],
+                "row_count": 1,
+                "truncated": False,
+            },
+        )
 
     def test_add_message_uses_sequence_one_for_first_message(self):
         message = self.service.add_message(
@@ -391,3 +431,204 @@ class ConversationServiceTests(TestCase):
                 project=other_project,
                 conversation_id=self.conversation.id,
             )
+
+    def test_get_history_includes_matching_result_preview(self):
+        run = self.create_completed_exchange(
+            catalog_version=2,
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=2,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(history[0].result_preview)
+        self.assertEqual(
+            history[1].result_preview,
+            run.result_preview,
+        )
+        self.assertEqual(
+            history[1].content,
+            "The top category is Health & beauty.",
+        )
+
+    def test_get_history_excludes_outdated_result_preview(self):
+        self.create_completed_exchange(
+            catalog_version=1,
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=2,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(history[1].result_preview)
+
+    def test_get_history_excludes_unversioned_result_preview(self):
+        self.create_completed_exchange(
+            catalog_version=None,
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(history[1].result_preview)
+
+    def test_get_history_without_catalog_version_excludes_previews(self):
+        self.create_completed_exchange(
+            catalog_version=1,
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(history[1].result_preview)
+
+    def test_get_history_excludes_non_completed_result_previews(self):
+        statuses = (
+            QuestionRun.Status.PENDING,
+            QuestionRun.Status.RUNNING,
+            QuestionRun.Status.NEEDS_CLARIFICATION,
+            QuestionRun.Status.REJECTED,
+            QuestionRun.Status.ABANDONED,
+            QuestionRun.Status.FAILED,
+        )
+
+        for status in statuses:
+            self.create_completed_exchange(
+                status=status,
+            )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        self.assertEqual(len(history), 10)
+        self.assertTrue(all(message.result_preview is None for message in history))
+
+    def test_get_history_limits_previews_to_most_recent_results(self):
+        for index in range(5):
+            self.create_completed_exchange(
+                value=f"category_{index}",
+            )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        previews = [
+            message.result_preview
+            for message in history
+            if message.result_preview is not None
+        ]
+
+        self.assertEqual(len(history), 10)
+        self.assertEqual(
+            len(previews),
+            MAX_HISTORY_RESULT_PREVIEWS,
+        )
+        self.assertEqual(
+            [preview["rows"][0][0] for preview in previews],
+            ["category_2", "category_3", "category_4"],
+        )
+
+    def test_get_history_excludes_oversized_result_preview(self):
+        self.create_completed_exchange(
+            value="a" * MAX_PREVIEW_BYTES,
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertIsNone(history[1].result_preview)
+
+    def test_get_history_excludes_current_and_later_messages(self):
+        run = self.create_completed_exchange()
+
+        current_message = self.service.add_message(
+            conversation=self.conversation,
+            role=Message.Role.USER,
+            content="And what is its average review score?",
+        )
+
+        self.create_completed_exchange(
+            value="another_category",
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+            before_sequence_number=current_message.sequence_number,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertEqual(
+            history[1].result_preview,
+            run.result_preview,
+        )
+
+    def test_get_history_excludes_other_conversation_results(self):
+        other_conversation = self.service.create_conversation(
+            project=self.project,
+        )
+
+        self.create_completed_exchange(
+            value="other_category",
+            conversation=other_conversation,
+        )
+
+        run = self.create_completed_exchange(
+            value="current_category",
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertEqual(
+            history[1].result_preview,
+            run.result_preview,
+        )
+
+    def test_get_history_excludes_other_project_results(self):
+        other_project = create_test_project(
+            name="Other project",
+        )
+
+        other_conversation = self.service.create_conversation(
+            project=other_project,
+        )
+
+        self.create_completed_exchange(
+            value="other_project_category",
+            conversation=other_conversation,
+        )
+
+        run = self.create_completed_exchange(
+            value="current_project_category",
+        )
+
+        history = self.service.get_history(
+            conversation=self.conversation,
+            catalog_version=1,
+        )
+
+        self.assertEqual(len(history), 2)
+        self.assertEqual(
+            history[1].result_preview,
+            run.result_preview,
+        )

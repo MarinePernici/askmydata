@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from django.test import TestCase
 
 from apps.catalogs.models import (
@@ -176,7 +178,7 @@ class QuestionRunIntegrationTests(TestCase):
 
         self.assertEqual(
             generator.catalog,
-            domain_catalog,
+            replace(domain_catalog, version=1),
         )
 
         self.assertEqual(

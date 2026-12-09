@@ -189,7 +189,7 @@ class QuestionRunServiceTests(TestCase):
 
         executor_factory = FakeExecutorFactory()
 
-        catalog = KnowledgeCatalog(tables=())
+        catalog = KnowledgeCatalog(tables=(), version=2)
         catalog_reader = FakeCatalogReader(catalog)
 
         service = QuestionRunService(
@@ -214,6 +214,17 @@ class QuestionRunServiceTests(TestCase):
         self.assertIsNotNone(run.started_at)
         self.assertIsNotNone(run.completed_at)
         self.assertEqual(run.row_count, 1)
+
+        self.assertEqual(run.catalog_version, 2)
+        self.assertEqual(
+            run.result_preview,
+            {
+                "columns": ["value"],
+                "rows": [[1]],
+                "row_count": 1,
+                "truncated": False,
+            },
+        )
 
         self.assertIsNotNone(run.latency_ms)
         self.assertGreaterEqual(run.latency_ms, 0)
@@ -294,6 +305,8 @@ class QuestionRunServiceTests(TestCase):
             trace.error_message,
             "LLM unavailable",
         )
+        self.assertIsNone(run.result_preview)
+        self.assertIsNone(run.catalog_version)
 
     def test_executor_factory_receives_project_data_source_config(self):
         project = self.create_project_with_data_source()
@@ -904,6 +917,8 @@ class QuestionRunServiceTests(TestCase):
         self.assertEqual(run.prompt_tokens, 100)
         self.assertEqual(run.completion_tokens, 20)
         self.assertIsNone(run.estimated_cost)
+        self.assertIsNone(run.result_preview)
+        self.assertIsNone(run.catalog_version)
 
     def test_answer_to_clarification_uses_previous_exchange_as_history(self):
         project = self.create_project_with_data_source()
@@ -1014,6 +1029,8 @@ class QuestionRunServiceTests(TestCase):
         self.assertEqual(run.error_code, "")
         self.assertEqual(run.error_message, "")
         self.assertIsNone(run.row_count)
+        self.assertIsNone(run.result_preview)
+        self.assertIsNone(run.catalog_version)
 
     def test_run_rejects_project_that_is_not_ready(self):
         project = self.create_project_with_data_source()
@@ -1228,4 +1245,130 @@ class QuestionRunServiceTests(TestCase):
         record_question_run_metrics.assert_called_once_with(
             status=QuestionRun.Status.FAILED,
             duration_ms=question_run.latency_ms,
+        )
+
+    def test_run_preserves_original_result_values(self):
+        project = self.create_project_with_data_source()
+        conversation = self.create_conversation(project)
+
+        service = QuestionRunService(
+            generator=FakeGenerator(),
+            validator=FakeValidator(),
+            executor_factory=FakeExecutorFactory(),
+            result_validator=FakeResultValidator(),
+            answer_generator=FakeAnswerGenerator(),
+            catalog_reader=FakeCatalogReader(
+                KnowledgeCatalog(tables=(), version=3),
+            ),
+            conversation_service=ConversationService(),
+        )
+
+        with (
+            patch.object(
+                FakeExecutor,
+                "execute",
+                return_value=QueryExecutionResult(
+                    columns=("category",),
+                    rows=(
+                        ("health_beauty",),
+                        ("watches_gifts",),
+                    ),
+                ),
+            ),
+            patch.object(
+                FakeAnswerGenerator,
+                "generate",
+                return_value=AnswerGenerationResult(
+                    answer="Health & beauty and Watches & gifts.",
+                    usage=ANSWER_USAGE,
+                ),
+            ),
+        ):
+            service.run(
+                project=project,
+                conversation=conversation,
+                question="What are the top categories?",
+            )
+
+        run = QuestionRun.objects.get()
+
+        self.assertEqual(run.catalog_version, 3)
+        self.assertEqual(
+            run.result_preview["rows"],
+            [
+                ["health_beauty"],
+                ["watches_gifts"],
+            ],
+        )
+        self.assertEqual(
+            run.assistant_message.content,
+            "Health & beauty and Watches & gifts.",
+        )
+
+    def test_run_passes_previous_result_preview_to_generator(self):
+        project = self.create_project_with_data_source()
+        conversation = self.create_conversation(project)
+
+        generator = RecordingGenerator()
+
+        service = QuestionRunService(
+            generator=generator,
+            validator=FakeValidator(),
+            executor_factory=FakeExecutorFactory(),
+            result_validator=FakeResultValidator(),
+            answer_generator=FakeAnswerGenerator(),
+            catalog_reader=FakeCatalogReader(
+                KnowledgeCatalog(tables=(), version=1),
+            ),
+            conversation_service=ConversationService(),
+        )
+
+        with (
+            patch.object(
+                FakeExecutor,
+                "execute",
+                return_value=QueryExecutionResult(
+                    columns=("category",),
+                    rows=(("health_beauty",),),
+                ),
+            ),
+            patch.object(
+                FakeAnswerGenerator,
+                "generate",
+                return_value=AnswerGenerationResult(
+                    answer="The top category is Health & beauty.",
+                    usage=ANSWER_USAGE,
+                ),
+            ),
+        ):
+            service.run(
+                project=project,
+                conversation=conversation,
+                question="What is the top category?",
+            )
+
+        service.run(
+            project=project,
+            conversation=conversation,
+            question="What is its average review score?",
+        )
+
+        self.assertEqual(
+            generator.history,
+            (
+                ConversationMessage(
+                    role="user",
+                    content="What is the top category?",
+                ),
+                ConversationMessage(
+                    role="assistant",
+                    content="The top category is Health & beauty.",
+                    result_preview={
+                        "columns": ["category"],
+                        "rows": [["health_beauty"]],
+                        "row_count": 1,
+                        "truncated": False,
+                    },
+                ),
+            ),
         )

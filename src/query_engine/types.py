@@ -59,6 +59,7 @@ class QueryRunResult:
 class ConversationMessage:
     role: str
     content: str
+    result_preview: dict[str, object] | None = None
 
 
 @dataclass(frozen=True)

@@ -26,6 +26,7 @@ class KnowledgeCatalog:
 
     tables: tuple[TableMetadata, ...]
     business_context: str = ""
+    version: int | None = None
 
 
 @dataclass(frozen=True)
