@@ -5,7 +5,10 @@ from config.observability import set_span_attribute, traced_llm_call
 from llm.base import LLMProvider
 from llm.types import LLMMessage
 from query_engine.catalog_serializer import CatalogSerializer
-from query_engine.exceptions import SQLGenerationError
+from query_engine.exceptions import (
+    SQLGenerationError,
+    SQLGenerationErrorReason,
+)
 from query_engine.types import (
     CannotAnswerResult,
     ClarificationResult,
@@ -187,19 +190,41 @@ class SQLGenerator:
                 response.usage.model,
             )
 
+        error_message = "The LLM returned an invalid SQL generation response."
+
+        if not isinstance(response.content, str):
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_FIELD_TYPE,
+            )
+
+        if not response.content.strip():
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.EMPTY_RESPONSE,
+            )
+
         try:
             payload = json.loads(response.content)
-        except (json.JSONDecodeError, TypeError) as exc:
+        except json.JSONDecodeError as exc:
             raise SQLGenerationError(
-                "The LLM returned an invalid SQL generation response."
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_JSON,
             ) from exc
+
+        if not isinstance(payload, dict):
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_PAYLOAD_TYPE,
+            )
 
         if "clarification" in payload:
             clarification = payload["clarification"]
 
             if not isinstance(clarification, str) or not clarification.strip():
                 raise SQLGenerationError(
-                    "The LLM returned an invalid SQL generation response."
+                    error_message,
+                    reason=SQLGenerationErrorReason.INVALID_CLARIFICATION,
                 )
 
             return ClarificationResult(
@@ -212,7 +237,8 @@ class SQLGenerator:
 
             if not isinstance(message, str) or not message.strip():
                 raise SQLGenerationError(
-                    "The LLM returned an invalid SQL generation response."
+                    error_message,
+                    reason=SQLGenerationErrorReason.INVALID_CANNOT_ANSWER,
                 )
 
             return CannotAnswerResult(
@@ -223,9 +249,10 @@ class SQLGenerator:
         try:
             sql = payload["sql"]
             explanation = payload["explanation"]
-        except (KeyError, TypeError) as exc:
+        except KeyError as exc:
             raise SQLGenerationError(
-                "The LLM returned an invalid SQL generation response."
+                error_message,
+                reason=SQLGenerationErrorReason.MISSING_REQUIRED_FIELDS,
             ) from exc
 
         return SQLGenerationResult(

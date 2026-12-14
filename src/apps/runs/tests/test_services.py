@@ -17,6 +17,8 @@ from query_engine.exceptions import (
     DataSourceConnectionError,
     DataSourcePermissionError,
     QueryTimeoutError,
+    SQLGenerationError,
+    SQLGenerationErrorReason,
     SQLValidationError,
 )
 from query_engine.types import (
@@ -89,6 +91,14 @@ class FakeAnswerGenerator:
 class FailingGenerator:
     def generate(self, question, catalog, history=()):
         raise RuntimeError("LLM unavailable")
+
+
+class InvalidSQLResponseGenerator:
+    def generate(self, question, catalog, history=()):
+        raise SQLGenerationError(
+            "The LLM returned an invalid SQL generation response.",
+            reason=SQLGenerationErrorReason.INVALID_JSON,
+        )
 
 
 class RecordingGenerator:
@@ -1095,6 +1105,49 @@ class QuestionRunServiceTests(TestCase):
                 "event": "question_run.failed",
                 "project_id": project.id,
                 "question_run_id": question_run.id,
+            },
+        )
+
+    @patch("apps.runs.services.logger")
+    def test_sql_generation_failure_reason_is_logged(self, logger):
+        project = self.create_project_with_data_source()
+        conversation = self.create_conversation(project)
+
+        service = QuestionRunService(
+            generator=InvalidSQLResponseGenerator(),
+            validator=FakeValidator(),
+            executor_factory=FakeExecutorFactory(),
+            result_validator=FakeResultValidator(),
+            answer_generator=FakeAnswerGenerator(),
+            catalog_reader=FakeCatalogReader(KnowledgeCatalog(tables=())),
+            conversation_service=ConversationService(),
+        )
+
+        with self.assertRaises(SQLGenerationError):
+            service.run(
+                project=project,
+                conversation=conversation,
+                question="Return one.",
+            )
+
+        question_run = QuestionRun.objects.get()
+
+        self.assertEqual(
+            question_run.status,
+            QuestionRun.Status.FAILED,
+        )
+        self.assertEqual(
+            question_run.error_code,
+            "SQLGenerationError",
+        )
+
+        logger.exception.assert_called_once_with(
+            "Unexpected failure while processing question run.",
+            extra={
+                "event": "question_run.failed",
+                "project_id": project.id,
+                "question_run_id": question_run.id,
+                "error_reason": "invalid_json",
             },
         )
 

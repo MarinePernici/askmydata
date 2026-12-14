@@ -6,7 +6,10 @@ from catalog.types import KnowledgeCatalog, SemanticMetadata, TableMetadata
 from connectors.types import ColumnMetadata
 from llm.base import LLMProvider
 from llm.types import LLMMessage, LLMResponse, LLMUsage
-from query_engine.exceptions import SQLGenerationError
+from query_engine.exceptions import (
+    SQLGenerationError,
+    SQLGenerationErrorReason,
+)
 from query_engine.sql_generator import SQLGenerator
 from query_engine.types import (
     CannotAnswerResult,
@@ -112,6 +115,20 @@ class CannotAnswerWithoutMessageProvider(LLMProvider):
         )
 
 
+class StaticResponseProvider(LLMProvider):
+    def __init__(self, content: str) -> None:
+        self.content = content
+
+    def generate(
+        self,
+        messages: list[LLMMessage],
+    ) -> LLMResponse:
+        return LLMResponse(
+            content=self.content,
+            usage=make_usage(),
+        )
+
+
 class SQLGeneratorTests(unittest.TestCase):
     def test_generator_can_be_created_with_llm_provider(self):
         provider = FakeLLMProvider()
@@ -210,21 +227,31 @@ class SQLGeneratorTests(unittest.TestCase):
         provider = InvalidJSONProvider()
         generator = SQLGenerator(provider)
 
-        with self.assertRaises(SQLGenerationError):
+        with self.assertRaises(SQLGenerationError) as context:
             generator.generate(
                 question="How many orders are there?",
                 catalog=KnowledgeCatalog(tables=()),
             )
 
+        self.assertEqual(
+            context.exception.reason,
+            SQLGenerationErrorReason.INVALID_JSON,
+        )
+
     def test_generate_raises_error_for_missing_fields(self):
         provider = MissingFieldProvider()
         generator = SQLGenerator(provider)
 
-        with self.assertRaises(SQLGenerationError):
+        with self.assertRaises(SQLGenerationError) as context:
             generator.generate(
                 question="Test",
                 catalog=KnowledgeCatalog(tables=()),
             )
+
+        self.assertEqual(
+            context.exception.reason,
+            SQLGenerationErrorReason.MISSING_REQUIRED_FIELDS,
+        )
 
     def test_generate_sends_semantic_metadata_to_provider(self):
         provider = FakeLLMProvider()
@@ -378,11 +405,16 @@ class SQLGeneratorTests(unittest.TestCase):
         provider = CannotAnswerWithoutMessageProvider()
         generator = SQLGenerator(provider)
 
-        with self.assertRaises(SQLGenerationError):
+        with self.assertRaises(SQLGenerationError) as context:
             generator.generate(
                 question="What is the capital of Italy?",
                 catalog=KnowledgeCatalog(tables=()),
             )
+
+        self.assertEqual(
+            context.exception.reason,
+            SQLGenerationErrorReason.INVALID_CANNOT_ANSWER,
+        )
 
     def test_generate_instructs_model_to_reject_unanswerable_questions(self):
         provider = FakeLLMProvider()
@@ -420,11 +452,16 @@ class SQLGeneratorTests(unittest.TestCase):
         provider = EmptyClarificationProvider()
         generator = SQLGenerator(provider)
 
-        with self.assertRaises(SQLGenerationError):
+        with self.assertRaises(SQLGenerationError) as context:
             generator.generate(
                 question="How many recent orders are there?",
                 catalog=KnowledgeCatalog(tables=()),
             )
+
+        self.assertEqual(
+            context.exception.reason,
+            SQLGenerationErrorReason.INVALID_CLARIFICATION,
+        )
 
     def test_generate_instructs_model_to_clarify_ambiguous_questions(self):
         provider = FakeLLMProvider()
@@ -964,4 +1001,60 @@ class SQLGeneratorTests(unittest.TestCase):
         self.assertNotIn(
             "unexpected_category",
             user_message,
+        )
+
+    def test_generate_rejects_empty_response(self):
+        for content in ("", " ", "\n\t"):
+            with self.subTest(content=content):
+                generator = SQLGenerator(
+                    StaticResponseProvider(content),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.EMPTY_RESPONSE,
+                )
+
+    def test_generate_rejects_non_object_json(self):
+        for content in ("null", "[]", "123", "true", '"text"'):
+            with self.subTest(content=content):
+                generator = SQLGenerator(
+                    StaticResponseProvider(content),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.INVALID_PAYLOAD_TYPE,
+                )
+
+    def test_generate_rejects_non_string_response(self):
+        provider = MagicMock(spec=LLMProvider)
+        provider.generate.return_value = LLMResponse(
+            content=None,
+            usage=make_usage(),
+        )
+
+        generator = SQLGenerator(provider)
+
+        with self.assertRaises(SQLGenerationError) as context:
+            generator.generate(
+                question="Test",
+                catalog=KnowledgeCatalog(tables=()),
+            )
+
+        self.assertEqual(
+            context.exception.reason,
+            SQLGenerationErrorReason.INVALID_FIELD_TYPE,
         )

@@ -46,6 +46,7 @@ class JsonFormatterTests(TestCase):
             question_run_id="run-456",
             connection_status="connected",
             catalog_version=2,
+            error_reason="invalid_json",
         )
 
         payload = json.loads(self.formatter.format(record))
@@ -55,6 +56,7 @@ class JsonFormatterTests(TestCase):
         self.assertEqual(payload["question_run_id"], "run-456")
         self.assertEqual(payload["connection_status"], "connected")
         self.assertEqual(payload["catalog_version"], 2)
+        self.assertEqual(payload["error_reason"], "invalid_json")
 
     def test_format_omits_missing_structured_fields(self):
         record = self.create_record(event="catalog.build_failed")
@@ -66,6 +68,7 @@ class JsonFormatterTests(TestCase):
         self.assertNotIn("question_run_id", payload)
         self.assertNotIn("connection_status", payload)
         self.assertNotIn("catalog_version", payload)
+        self.assertNotIn("error_reason", payload)
 
     def test_format_includes_exception_type_without_sensitive_details(self):
         sensitive_message = "Sensitive database connection details"

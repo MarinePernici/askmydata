@@ -17,6 +17,7 @@ class JsonFormatter(logging.Formatter):
         "question_run_id",
         "connection_status",
         "catalog_version",
+        "error_reason",
     )
 
     def format(self, record: logging.LogRecord) -> str:

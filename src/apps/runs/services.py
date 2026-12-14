@@ -14,7 +14,10 @@ from config.observability import (
     record_question_run_metrics,
     traced_question_run,
 )
-from query_engine.exceptions import SQLValidationError
+from query_engine.exceptions import (
+    SQLGenerationError,
+    SQLValidationError,
+)
 from query_engine.orchestrator import QueryOrchestrator
 from query_engine.result_serializer import serialize_result_preview
 from query_engine.types import (
@@ -247,13 +250,18 @@ class QuestionRunService:
                 ]
             )
 
+            log_extra = {
+                "event": "question_run.failed",
+                "project_id": project.id,
+                "question_run_id": question_run.id,
+            }
+
+            if isinstance(exc, SQLGenerationError):
+                log_extra["error_reason"] = exc.reason.value
+
             logger.exception(
                 "Unexpected failure while processing question run.",
-                extra={
-                    "event": "question_run.failed",
-                    "project_id": project.id,
-                    "question_run_id": question_run.id,
-                },
+                extra=log_extra,
             )
             raise
 
