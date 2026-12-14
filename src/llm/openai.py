@@ -1,6 +1,12 @@
 from openai import OpenAI
 
 from llm.base import LLMProvider
+from llm.exceptions import (
+    LLMEmptyResponseError,
+    LLMIncompleteResponseError,
+    LLMRefusalError,
+    LLMUnexpectedStatusError,
+)
 from llm.types import (
     LLMMessage,
     LLMResponse,
@@ -51,8 +57,31 @@ class OpenAIProvider(LLMProvider):
 
         response = self._client.responses.create(**request)
 
+        if response.status == "incomplete":
+            raise LLMIncompleteResponseError(
+                "The language model returned an incomplete response."
+            )
+
+        if response.status != "completed":
+            raise LLMUnexpectedStatusError(
+                "The language model returned an unexpected response status."
+            )
+
+        for item in response.output:
+            if item.type != "message":
+                continue
+
+            for content in item.content:
+                if content.type == "refusal":
+                    raise LLMRefusalError("The language model refused to answer.")
+
+        output_text = response.output_text
+
+        if not isinstance(output_text, str) or not output_text.strip():
+            raise LLMEmptyResponseError("The language model returned no usable text.")
+
         return LLMResponse(
-            content=response.output_text,
+            content=output_text,
             usage=LLMUsage(
                 model=response.model,
                 prompt_tokens=response.usage.input_tokens if response.usage else None,
