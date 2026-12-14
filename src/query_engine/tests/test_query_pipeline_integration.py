@@ -10,11 +10,17 @@ from connectors.postgresql import (
     PostgreSQLConnector,
 )
 from llm.base import LLMProvider
-from llm.types import LLMMessage, LLMResponse, LLMUsage
+from llm.types import (
+    LLMMessage,
+    LLMResponse,
+    LLMResponseSchema,
+    LLMUsage,
+)
 from query_engine.answer_generator import AnswerGenerator
 from query_engine.exceptions import SQLValidationError
 from query_engine.orchestrator import QueryOrchestrator
 from query_engine.postgresql_executor import PostgreSQLQueryExecutor
+from query_engine.response_schemas import SQL_GENERATION_RESPONSE_SCHEMA
 from query_engine.result_validator import ResultValidator
 from query_engine.sql_generator import SQLGenerator
 from query_engine.sql_validator import SQLValidator
@@ -38,19 +44,23 @@ ANSWER_USAGE = LLMUsage(
 class FakeLLMProvider(LLMProvider):
     def __init__(self) -> None:
         self.call_count = 0
+        self.response_schemas: list[LLMResponseSchema | None] = []
 
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         self.call_count += 1
+        self.response_schemas.append(response_schema)
 
         if self.call_count == 1:
             return LLMResponse(
                 content=(
-                    '{"sql": "SELECT COUNT(*) AS order_count '
+                    '{"result": {"sql": "SELECT COUNT(*) AS order_count '
                     'FROM sales.orders;", '
-                    '"explanation": "Counts all orders."}'
+                    '"explanation": "Counts all orders."}}'
                 ),
                 usage=SQL_USAGE,
             )
@@ -68,14 +78,16 @@ class OutOfScopeLLMProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         self.call_count += 1
 
         return LLMResponse(
             content=(
-                '{"sql": "SELECT COUNT(*) AS order_count '
+                '{"result": {"sql": "SELECT COUNT(*) AS order_count '
                 'FROM sales.orders;", '
-                '"explanation": "Counts all orders."}'
+                '"explanation": "Counts all orders."}}'
             ),
             usage=SQL_USAGE,
         )
@@ -141,6 +153,10 @@ class QueryPipelineIntegrationTests(unittest.TestCase):
         )
 
         self.assertEqual(provider.call_count, 2)
+        self.assertEqual(
+            provider.response_schemas,
+            [SQL_GENERATION_RESPONSE_SCHEMA, None],
+        )
         self.assertEqual(
             result.usages,
             (SQL_USAGE, ANSWER_USAGE),

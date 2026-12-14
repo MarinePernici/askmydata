@@ -9,6 +9,7 @@ from query_engine.exceptions import (
     SQLGenerationError,
     SQLGenerationErrorReason,
 )
+from query_engine.response_schemas import SQL_GENERATION_RESPONSE_SCHEMA
 from query_engine.types import (
     CannotAnswerResult,
     ClarificationResult,
@@ -155,7 +156,10 @@ class SQLGenerator:
                     "- Historical results may no longer reflect the current database state. "
                     "Use them to resolve conversational references, but query the current "
                     "database when current values or additional calculations are required.\n\n"
-                    "Return exactly one JSON object.\n\n"
+                    "Return exactly one JSON object containing a single "
+                    'top-level field named "result".\n'
+                    'The value of "result" must be an object matching exactly '
+                    "one of the following response structures.\n\n"
                     "If the question can be answered unambiguously, return exactly "
                     "these fields:\n"
                     '- "sql": the PostgreSQL query\n'
@@ -183,7 +187,10 @@ class SQLGenerator:
         ]
 
         with traced_llm_call("sql_generation") as span:
-            response = self._provider.generate(messages)
+            response = self._provider.generate(
+                messages,
+                response_schema=SQL_GENERATION_RESPONSE_SCHEMA,
+            )
             set_span_attribute(
                 span,
                 "llm.model",
@@ -218,7 +225,27 @@ class SQLGenerator:
                 reason=SQLGenerationErrorReason.INVALID_PAYLOAD_TYPE,
             )
 
+        if set(payload) != {"result"}:
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
+            )
+
+        payload = payload["result"]
+
+        if not isinstance(payload, dict):
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_PAYLOAD_TYPE,
+            )
+
         if "clarification" in payload:
+            if set(payload) != {"clarification"}:
+                raise SQLGenerationError(
+                    error_message,
+                    reason=SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
+                )
+
             clarification = payload["clarification"]
 
             if not isinstance(clarification, str) or not clarification.strip():
@@ -232,13 +259,23 @@ class SQLGenerator:
                 usages=(response.usage,),
             )
 
-        if payload.get("cannot_answer") is True:
+        if "cannot_answer" in payload:
             message = payload.get("message")
 
-            if not isinstance(message, str) or not message.strip():
+            if (
+                payload["cannot_answer"] is not True
+                or not isinstance(message, str)
+                or not message.strip()
+            ):
                 raise SQLGenerationError(
                     error_message,
                     reason=SQLGenerationErrorReason.INVALID_CANNOT_ANSWER,
+                )
+
+            if set(payload) != {"cannot_answer", "message"}:
+                raise SQLGenerationError(
+                    error_message,
+                    reason=SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
                 )
 
             return CannotAnswerResult(
@@ -246,14 +283,33 @@ class SQLGenerator:
                 usages=(response.usage,),
             )
 
-        try:
-            sql = payload["sql"]
-            explanation = payload["explanation"]
-        except KeyError as exc:
+        required_fields = {"sql", "explanation"}
+
+        if not required_fields.issubset(payload):
             raise SQLGenerationError(
                 error_message,
                 reason=SQLGenerationErrorReason.MISSING_REQUIRED_FIELDS,
-            ) from exc
+            )
+
+        if set(payload) != required_fields:
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
+            )
+
+        sql = payload["sql"]
+        explanation = payload["explanation"]
+
+        if (
+            not isinstance(sql, str)
+            or not sql.strip()
+            or not isinstance(explanation, str)
+            or not explanation.strip()
+        ):
+            raise SQLGenerationError(
+                error_message,
+                reason=SQLGenerationErrorReason.INVALID_FIELD_TYPE,
+            )
 
         return SQLGenerationResult(
             sql=sql,

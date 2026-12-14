@@ -2,7 +2,12 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from llm.base import LLMProvider
-from llm.types import LLMMessage, LLMResponse, LLMUsage
+from llm.types import (
+    LLMMessage,
+    LLMResponse,
+    LLMResponseSchema,
+    LLMUsage,
+)
 from query_engine.answer_generator import AnswerGenerator
 from query_engine.types import QueryExecutionResult
 
@@ -14,6 +19,8 @@ class FakeLLMProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         self.messages = messages
 

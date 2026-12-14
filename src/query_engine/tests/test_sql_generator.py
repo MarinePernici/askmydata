@@ -5,11 +5,17 @@ from unittest.mock import MagicMock, patch
 from catalog.types import KnowledgeCatalog, SemanticMetadata, TableMetadata
 from connectors.types import ColumnMetadata
 from llm.base import LLMProvider
-from llm.types import LLMMessage, LLMResponse, LLMUsage
+from llm.types import (
+    LLMMessage,
+    LLMResponse,
+    LLMResponseSchema,
+    LLMUsage,
+)
 from query_engine.exceptions import (
     SQLGenerationError,
     SQLGenerationErrorReason,
 )
+from query_engine.response_schemas import SQL_GENERATION_RESPONSE_SCHEMA
 from query_engine.sql_generator import SQLGenerator
 from query_engine.types import (
     CannotAnswerResult,
@@ -29,17 +35,21 @@ def make_usage() -> LLMUsage:
 class FakeLLMProvider(LLMProvider):
     def __init__(self) -> None:
         self.messages: list[LLMMessage] = []
+        self.response_schema: LLMResponseSchema | None = None
 
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         self.messages = messages
+        self.response_schema = response_schema
 
         return LLMResponse(
             content=(
-                '{"sql": "SELECT COUNT(*) FROM sales.orders;", '
-                '"explanation": "Counts all orders."}'
+                '{"result": {"sql": "SELECT COUNT(*) FROM sales.orders;", '
+                '"explanation": "Counts all orders."}}'
             ),
             usage=make_usage(),
         )
@@ -49,6 +59,8 @@ class InvalidJSONProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
             content="not-json",
@@ -60,9 +72,11 @@ class MissingFieldProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
-            content='{"sql": "SELECT 1;"}',
+            content='{"result": {"sql": "SELECT 1;"}}',
             usage=make_usage(),
         )
 
@@ -71,9 +85,11 @@ class ClarificationProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
-            content=('{"clarification": "Which date range should I use?"}'),
+            content=('{"result": {"clarification": "Which date range should I use?"}}'),
             usage=make_usage(),
         )
 
@@ -82,9 +98,11 @@ class EmptyClarificationProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
-            content='{"clarification": "   "}',
+            content='{"result": {"clarification": "   "}}',
             usage=make_usage(),
         )
 
@@ -93,12 +111,14 @@ class CannotAnswerProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
             content=(
-                '{"cannot_answer": true, '
+                '{"result": {"cannot_answer": true, '
                 '"message": "I can\'t answer this question using the data available '
-                "in this project. Please ask a question related to the project's data.\"}"
+                "in this project. Please ask a question related to the project's data.\"}}"
             ),
             usage=make_usage(),
         )
@@ -108,9 +128,11 @@ class CannotAnswerWithoutMessageProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
-            content='{"cannot_answer": true}',
+            content='{"result": {"cannot_answer": true}}',
             usage=make_usage(),
         )
 
@@ -122,6 +144,8 @@ class StaticResponseProvider(LLMProvider):
     def generate(
         self,
         messages: list[LLMMessage],
+        *,
+        response_schema: LLMResponseSchema | None = None,
     ) -> LLMResponse:
         return LLMResponse(
             content=self.content,
@@ -1058,3 +1082,172 @@ class SQLGeneratorTests(unittest.TestCase):
             context.exception.reason,
             SQLGenerationErrorReason.INVALID_FIELD_TYPE,
         )
+
+    def test_generate_sends_response_schema_to_provider(self):
+        provider = FakeLLMProvider()
+        generator = SQLGenerator(provider)
+
+        generator.generate(
+            question="How many orders are there?",
+            catalog=KnowledgeCatalog(tables=()),
+        )
+
+        self.assertEqual(
+            provider.response_schema,
+            SQL_GENERATION_RESPONSE_SCHEMA,
+        )
+
+    def test_generate_rejects_invalid_response_structure(self):
+        contents = (
+            "{}",
+            '{"sql": "SELECT 1;", "explanation": "Test"}',
+            '{"result": {}, "unexpected": true}',
+        )
+
+        for content in contents:
+            with self.subTest(content=content):
+                generator = SQLGenerator(
+                    StaticResponseProvider(content),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
+                )
+
+    def test_generate_rejects_non_object_result(self):
+        for value in (None, [], 123, True, "text"):
+            with self.subTest(value=value):
+                generator = SQLGenerator(
+                    StaticResponseProvider(
+                        json.dumps({"result": value}),
+                    ),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.INVALID_PAYLOAD_TYPE,
+                )
+
+    def test_generate_rejects_invalid_sql_fields(self):
+        invalid_values = (
+            None,
+            123,
+            True,
+            [],
+            {},
+            "",
+            "   ",
+        )
+
+        for field in ("sql", "explanation"):
+            for value in invalid_values:
+                with self.subTest(field=field, value=value):
+                    payload = {
+                        "sql": "SELECT 1;",
+                        "explanation": "Returns one.",
+                    }
+                    payload[field] = value
+
+                    generator = SQLGenerator(
+                        StaticResponseProvider(
+                            json.dumps({"result": payload}),
+                        ),
+                    )
+
+                    with self.assertRaises(SQLGenerationError) as context:
+                        generator.generate(
+                            question="Test",
+                            catalog=KnowledgeCatalog(tables=()),
+                        )
+
+                    self.assertEqual(
+                        context.exception.reason,
+                        SQLGenerationErrorReason.INVALID_FIELD_TYPE,
+                    )
+
+    def test_generate_rejects_conflicting_response_fields(self):
+        payloads = (
+            {
+                "sql": "SELECT 1;",
+                "explanation": "Returns one.",
+                "clarification": "Which table?",
+            },
+            {
+                "sql": "SELECT 1;",
+                "explanation": "Returns one.",
+                "unexpected": True,
+            },
+            {
+                "clarification": "Which table?",
+                "unexpected": True,
+            },
+            {
+                "cannot_answer": True,
+                "message": "Unavailable data.",
+                "unexpected": True,
+            },
+            {
+                "clarification": "Which table?",
+                "cannot_answer": True,
+                "message": "Unavailable data.",
+            },
+        )
+
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                generator = SQLGenerator(
+                    StaticResponseProvider(
+                        json.dumps({"result": payload}),
+                    ),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.INVALID_RESPONSE_STRUCTURE,
+                )
+
+    def test_generate_rejects_invalid_cannot_answer_values(self):
+        for value in (False, None, 1, "true", [], {}):
+            with self.subTest(value=value):
+                generator = SQLGenerator(
+                    StaticResponseProvider(
+                        json.dumps(
+                            {
+                                "result": {
+                                    "cannot_answer": value,
+                                    "message": "Unavailable data.",
+                                },
+                            }
+                        ),
+                    ),
+                )
+
+                with self.assertRaises(SQLGenerationError) as context:
+                    generator.generate(
+                        question="Test",
+                        catalog=KnowledgeCatalog(tables=()),
+                    )
+
+                self.assertEqual(
+                    context.exception.reason,
+                    SQLGenerationErrorReason.INVALID_CANNOT_ANSWER,
+                )
