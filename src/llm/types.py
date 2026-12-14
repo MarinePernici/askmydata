@@ -24,3 +24,11 @@ class LLMResponse:
 
     content: str
     usage: LLMUsage
+
+
+@dataclass(frozen=True)
+class LLMResponseSchema:
+    """JSON schema describing the expected language model response."""
+
+    name: str
+    schema: dict[str, object]
